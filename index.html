@@ -139,7 +139,7 @@ input[type=text]:focus-visible{outline:2px solid var(--accent2);outline-offset:2
 <script>
 'use strict';
 /* ====== Perusasetukset ====== */
-let W=800,H=450;const S=2,G=240,VM=4.6;
+let W=800,H=450,G=240;const S=2,VM=4.6;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -217,6 +217,8 @@ const WP=[
 {id:'laser',n:'Laser',d:'Lentää suoraan. Voima ei vaikuta.',price:3000,bundle:4,r:32,dmg:55,k:'std',mv:'laser',col:'#ff4d8d'},
 {id:'glider',n:'Liitopommi',d:'Liitää radan huipun jälkeen pitkälle.',price:3000,bundle:4,r:32,dmg:55,k:'std',mv:'glide',col:'#a5d8ff'},
 {id:'drone',n:'Drooni',d:'Hakeutuu tähtäyssuunnan lähimpään viholliseen.',price:3000,bundle:3,r:18,dmg:25,k:'std',mv:'drone',col:'#e599f7'},
+{id:'flame',n:'Liekinheitin',d:'Lyhyt viuhka. Kaivaa maata.',price:3000,bundle:4,k:'flame',len:95,dmg:45,col:'#ff922b'},
+{id:'bounce',n:'Pomppusuoja',d:'Kimmottaa osuman takaisin. Kestää kaksi osumaa.',price:3500,bundle:2,amt:2,k:'bounce',col:'#69db7c'},
 {id:'magnet',n:'Magneettisuoja',d:'Taivuttaa lähellä kulkevien ammusten rataa.',price:3000,bundle:2,amt:3,k:'magnet',col:'#da77f2'},
 {id:'repair',n:'Korjaussarja',d:'Palauttaa 50 kestävyyttä.',price:3000,bundle:3,amt:50,k:'repair',col:'#51cf66'},
 {id:'parachute',n:'Laskuvarjo',d:'Estää putoamisvahingon (automaattinen).',price:2000,bundle:5,k:'chute',col:'#fcc419'},
@@ -338,13 +340,13 @@ function crater(x,y,r){
   const x0=Math.max(0,Math.floor(x-r)),x1=Math.min(W-1,Math.ceil(x+r)),r2=r*r;
   for(let i=x0;i<=x1;i++){
     const dx=i+.5-x,h=r2-dx*dx;if(h<0)continue;const d=Math.sqrt(h);
-    const ya=Math.max(0,Math.ceil(y-d-.5)),yb=Math.min(H-4,Math.floor(y+d-.5));
+    const ya=Math.max(0,Math.ceil(y-d-.5)),yb=Math.min(waterY?waterY-1:H-4,Math.floor(y+d-.5));
     for(let j=ya;j<=yb;j++)mask[j*W+i]=0;
   }
   recalcCols(x0,x1);
   if(!tctx)return;
   const c=tctx;c.save();c.setTransform(S,0,0,S,0,0);
-  c.beginPath();c.rect(0,0,W,H-4);c.clip();
+  c.beginPath();c.rect(0,0,W,waterY||H-4);c.clip();
   c.globalCompositeOperation='destination-out';c.beginPath();c.arc(x,y,r,0,6.283);c.fill();
   c.globalCompositeOperation='source-atop';c.strokeStyle='rgba(20,10,5,.5)';c.lineWidth=2.6;
   c.beginPath();c.arc(x,y,r+1.3,0,6.283);c.stroke();
@@ -434,7 +436,7 @@ I18N.fi={
  net_host_left:"Isäntä poistui tai yhteys katkesi.",net_code_is:"Huoneen koodi:",net_players:"Laitteet {0}/{1}",net_you:"sinä",net_host_tag:"isäntä",net_ready:"VALMIS",net_notready:"PERUUTA VALMIUS",net_start:"ALOITA",net_need2:"Tarvitaan vähintään kaksi laitetta.",net_wait_ready:"Odotetaan, että kaikki ovat valmiita.",net_wait_host:"Isäntä aloittaa pelin.",net_leave:"POISTU",
  net_stub:"Yhteys toimii: {0} laitetta yhdistetty. Varsinainen moninpeli (pelin synkronointi) tulee seuraavassa vaiheessa.",
  net_ai:"Tekoälyjä",net_lvl:"Tekoälyn taso",net_toomany:"Liian monta laitetta (puhelimilla enintään 4).",net_waiting:"Odotetaan muita pelaajia…",net_ai_took:"Tekoäly ottaa vuoron",net_pause_note:"Peli jatkuu muille. Poistuessasi tankkisi siirtyy tekoälylle.",
-pause_title:"Tauko",b_continue:"JATKA",b_newgame:"UUSI PELI",
+ch_btn:"📅 PÄIVÄN HAASTE",ch_title:"Päivän haaste",ch_start:"ALOITA",ch_back:"TAKAISIN",ch_you:"Sinä",ch_limit:"Aikaraja: {0} kierrosta",ch_best:"Päivän paras",ch_streak:"Voittoputki (päivää)",ch_wins:"Voitettuja haasteita",ch_round:"Kierros {0}/{1}",ch_win:"VOITTO!",ch_lose:"HÄVIÖ",ch_time:"AIKA LOPPUI",ch_score:"Pisteet",ch_dmg:"Tehty vahinko",ch_rounds:"Kierroksia",ch_new_best:"uusi ennätys",ch_share:"JAA TULOS",ch_copied:"KOPIOITU",ch_retry:"YRITÄ UUDELLEEN",ch_menu:"VALIKKO",ch_share_text:"Tykistösota – päivän haaste {0}\n{1}: {2} · {3} pistettä · {4} kierrosta\n{5}",chn_horde:"Pienten armeija",chd_horde:"Neljä pientä tankkia yhtä jättiläistä vastaan. Voimaasi ei rajoita kestävyys, mutta yksikin osuma on pienelle tankille kohtalokas. Tuhoa jättiläinen ennen kuin aika loppuu.",chn_moon:"Kuun painovoima",chd_moon:"Painovoima on alle puolet normaalista: ammukset lentävät korkealle ja kauas, joten voimaa pitää säätää hillitysti. Tuhoa vastustajat.",chn_bit8:"8-bittinen sota",chd_bit8:"Kenttä pelataan retropikseleillä ja rajatulla värivalikoimalla. Pelisäännöt ovat tavalliset: tuhoa kaikki vastustajat.",chn_kollaa:"Kollaa kestää",chd_kollaa:"Talvisodan hengessä yksi vahva tankkisi puolustaa lumista rintamaa viittä pientä vihollista vastaan. Tuhoa kaikki ennen kuin aika loppuu.",chn_naval:"Meritaistelu",chd_naval:"Laivat kaksintaistelevat merellä saarten yli. Meri ei kuoppaudu. Upota vastustajan laivat.",chn_flag:"Lipun ryöstö",chd_flag:"Tuhoa vihollisen lippu kentän reunalla ennen kuin he tuhoavat omasi. Voit voittaa myös tuhoamalla kaikki vihollisen tankit.",chn_core:"Yhteinen kohde",chd_core:"Kentän keskellä leijuu yhteinen kohde. Se joukkue voittaa, joka tekee kohteelle enemmän vahinkoa, kun kohde tuhoutuu tai aika loppuu. Tankkien tuhoaminen voittaa heti.",chn_pinball:"Flipperi",chd_pinball:"Ilmassa leijuvat kimmokekuutiot kimmottavat ammukset. Jokainen kimmoke lisää vahinkoa 50 %, enintään nelinkertaiseksi. Tuhoa vastustajat.",wn_flame:"Liekinheitin",wd_flame:"Lyhyt viuhkamainen liekki. Kaivaa maata ja polttaa lähellä olevat.",wn_bounce:"Pomppusuoja",wd_bounce:"Kimmottaa osuman takaisin. Kestää kaksi osumaa.",st_flame:"Viuhka · pituus {0} · vahinko {1}",st_bounce:"Kaksi osumaa · kimmottaa takaisin",fx_bounce:"Kimmoke!",fx_bounce_on:"Pomppusuoja päällä",fx_bounce_down:"Pomppusuoja pois",fx_mine:"Miina!",fx_crumble:"Maa sortuu!",wx4:"Yö (näkyvyys rajattu)",chn_crumble:"Kuoleva maa",chd_crumble:"Joka vuoron jälkeen maa sortuu jostain kohtaa. Pysy pinnalla ja tuhoa vastustajat.",chn_gale:"Tuuliajo",chd_gale:"Voimakas tuuli vaihtuu joka vuorolla. Lue tuuli tarkasti ja tuhoa vastustajat.",chn_ammo:"Yksi ammus",chd_ammo:"Jokaisella tankilla on vain 6 laukausta koko kentässä. Jokaisen pitää osua.",chn_dark:"Pimeä yö",chd_dark:"Viholliset näkyvät vain lähellä tai heti ammuttuaan tai osuman saatuaan. Tuhoa heidät pimeässä.",pause_title:"Tauko",b_continue:"JATKA",b_newgame:"UUSI PELI",
  re_win:"Kierros {0}/{1}: {2} voitti",re_tie:"Kierros {0}/{1}: tasapeli",
  re_info:"Jokainen saa {0} palkkion, jäljessä olevat lisää (enintään {1}) ja voittaja {2}. Jokaisesta tuhotusta vihollisesta saa {3} ja vahingosta rahaa.",
  b_podium:"PALKINTOKOROKKEELLE",b_shop_next:"KAUPPA JA SEURAAVA KIERROS",
@@ -528,7 +530,7 @@ I18N.sv={
  net_host_left:"Värden lämnade eller anslutningen bröts.",net_code_is:"Rummets kod:",net_players:"Enheter {0}/{1}",net_you:"du",net_host_tag:"värd",net_ready:"REDO",net_notready:"AVBRYT REDO",net_start:"STARTA",net_need2:"Minst två enheter behövs.",net_wait_ready:"Väntar på att alla ska vara redo.",net_wait_host:"Värden startar spelet.",net_leave:"LÄMNA",
  net_stub:"Anslutningen fungerar: {0} enheter anslutna. Själva multiplayer-spelet (synkronisering) kommer i nästa steg.",
  net_ai:"AI-spelare",net_lvl:"AI-nivå",net_toomany:"För många enheter (högst 4 med mobiler).",net_waiting:"Väntar på de andra spelarna…",net_ai_took:"AI tar över",net_pause_note:"Spelet fortsätter för de andra. Om du lämnar tar AI över din tank.",
-pause_title:"Paus",b_continue:"FORTSÄTT",b_newgame:"NYTT SPEL",
+ch_btn:"📅 DAGENS UTMANING",ch_title:"Dagens utmaning",ch_start:"STARTA",ch_back:"TILLBAKA",ch_you:"Du",ch_limit:"Tidsgräns: {0} rundor",ch_best:"Dagens bästa",ch_streak:"Segerserie (dagar)",ch_wins:"Vunna utmaningar",ch_round:"Runda {0}/{1}",ch_win:"SEGER!",ch_lose:"FÖRLUST",ch_time:"TIDEN UT",ch_score:"Poäng",ch_dmg:"Gjord skada",ch_rounds:"Rundor",ch_new_best:"nytt rekord",ch_share:"DELA RESULTAT",ch_copied:"KOPIERAT",ch_retry:"FÖRSÖK IGEN",ch_menu:"MENY",ch_share_text:"Artillerikriget – dagens utmaning {0}\n{1}: {2} · {3} poäng · {4} rundor\n{5}",chn_horde:"De smås armé",chd_horde:"Fyra små stridsvagnar mot en jätte. Din kraft begränsas inte av hållfastheten, men en enda träff förstör en liten vagn. Förstör jätten innan tiden tar slut.",chn_moon:"Månens gravitation",chd_moon:"Gravitationen är under hälften av den vanliga: skotten flyger högt och långt, så justera kraften försiktigt. Förstör motståndarna.",chn_bit8:"8-bitarskrig",chd_bit8:"Banan spelas med retropixlar och begränsade färger. Reglerna är de vanliga: förstör alla motståndare.",chn_kollaa:"Kollaa håller",chd_kollaa:"I vinterkrigets anda försvarar din starka stridsvagn en snöig front mot fem små fiender. Förstör alla innan tiden tar slut.",chn_naval:"Sjöslag",chd_naval:"Fartyg duellerar till havs över öarna. Havet får inga kratrar. Sänk motståndarens fartyg.",chn_flag:"Erövra flaggan",chd_flag:"Förstör fiendens flagga vid banans kant innan de förstör din. Du kan också vinna genom att förstöra alla fiendens vagnar.",chn_core:"Gemensamt mål",chd_core:"Mitt på banan svävar ett gemensamt mål. Laget som gör mest skada på det vinner när det förstörs eller tiden tar slut. Förstörs alla fiendens vagnar vinner du direkt.",chn_pinball:"Flipper",chd_pinball:"Svävande studsblock studsar skotten. Varje studs ökar skadan med 50 %, högst fyrdubbel. Förstör motståndarna.",wn_flame:"Eldkastare",wd_flame:"Kort, solfjäderformad eld. Gräver i marken och bränner det som är nära.",wn_bounce:"Studsskydd",wd_bounce:"Studsar tillbaka träffen. Tål två träffar.",st_flame:"Solfjäder · längd {0} · skada {1}",st_bounce:"Två träffar · studsar tillbaka",fx_bounce:"Studs!",fx_bounce_on:"Studsskydd på",fx_bounce_down:"Studsskydd borta",fx_mine:"Mina!",fx_crumble:"Marken rasar!",wx4:"Natt (begränsad sikt)",chn_crumble:"Döende mark",chd_crumble:"Efter varje tur rasar marken någonstans. Håll dig uppe och förstör motståndarna.",chn_gale:"Stormvind",chd_gale:"Kraftig vind som byter varje tur. Läs vinden noga och förstör motståndarna.",chn_ammo:"Ett skott",chd_ammo:"Varje stridsvagn har bara 6 skott på hela banan. Varje skott måste träffa.",chn_dark:"Mörk natt",chd_dark:"Fienderna syns bara nära, direkt efter att ha skjutit eller blivit träffade. Förstör dem i mörkret.",pause_title:"Paus",b_continue:"FORTSÄTT",b_newgame:"NYTT SPEL",
  re_win:"Runda {0}/{1}: {2} vann",re_tie:"Runda {0}/{1}: oavgjort",
  re_info:"Alla får {0} i belöning, de som ligger efter får mer (högst {1}) och vinnaren {2}. För varje förstörd fiende får du {3}, och pengar för skada.",
  b_podium:"TILL PRISPALLEN",b_shop_next:"BUTIK OCH NÄSTA RUNDA",
@@ -622,7 +624,7 @@ I18N.en={
  net_host_left:"The host left or the connection dropped.",net_code_is:"Room code:",net_players:"Devices {0}/{1}",net_you:"you",net_host_tag:"host",net_ready:"READY",net_notready:"NOT READY",net_start:"START",net_need2:"At least two devices are needed.",net_wait_ready:"Waiting for everyone to be ready.",net_wait_host:"The host starts the game.",net_leave:"LEAVE",
  net_stub:"Connection works: {0} devices connected. The actual multiplayer game (synchronisation) comes in the next step.",
  net_ai:"AI players",net_lvl:"AI level",net_toomany:"Too many devices (phones: max 4).",net_waiting:"Waiting for the other players…",net_ai_took:"AI takes over",net_pause_note:"The game goes on for the others. If you leave, an AI takes over your tank.",
-pause_title:"Paused",b_continue:"RESUME",b_newgame:"NEW GAME",
+ch_btn:"📅 DAILY CHALLENGE",ch_title:"Daily challenge",ch_start:"START",ch_back:"BACK",ch_you:"You",ch_limit:"Time limit: {0} rounds",ch_best:"Today's best",ch_streak:"Win streak (days)",ch_wins:"Challenges won",ch_round:"Round {0}/{1}",ch_win:"VICTORY!",ch_lose:"DEFEAT",ch_time:"TIME'S UP",ch_score:"Score",ch_dmg:"Damage dealt",ch_rounds:"Rounds",ch_new_best:"new best",ch_share:"SHARE RESULT",ch_copied:"COPIED",ch_retry:"TRY AGAIN",ch_menu:"MENU",ch_share_text:"Artillery War – daily challenge {0}\n{1}: {2} · {3} points · {4} rounds\n{5}",chn_horde:"Army of the Small",chd_horde:"Four small tanks against one giant. Your power isn't limited by durability, but one hit is fatal to a small tank. Destroy the giant before time runs out.",chn_moon:"Moon Gravity",chd_moon:"Gravity is less than half of normal: shots fly high and far, so adjust power carefully. Destroy your opponents.",chn_bit8:"8-bit War",chd_bit8:"This level is played in retro pixels with a limited palette. Normal rules: destroy all opponents.",chn_kollaa:"Hold the Line",chd_kollaa:"In the spirit of the Winter War, your one strong tank defends a snowy front against five small enemies. Destroy them all before time runs out.",chn_naval:"Naval Battle",chd_naval:"Ships duel at sea across islands. The sea can't be cratered. Sink the enemy ships.",chn_flag:"Capture the Flag",chd_flag:"Destroy the enemy flag at the edge of the map before they destroy yours. You can also win by destroying all enemy tanks.",chn_core:"Shared Target",chd_core:"A shared target floats mid-map. The team that deals more damage to it wins when it is destroyed or time runs out. Destroying all enemy tanks wins instantly.",chn_pinball:"Pinball",chd_pinball:"Floating bounce cubes ricochet shots. Each bounce adds 50% damage, up to four times. Destroy your opponents.",wn_flame:"Flamethrower",wd_flame:"Short fan-shaped flame. Digs into terrain and burns what is near.",wn_bounce:"Bounce Shield",wd_bounce:"Reflects a hit back. Lasts two hits.",st_flame:"Fan · length {0} · damage {1}",st_bounce:"Two hits · reflects back",fx_bounce:"Bounce!",fx_bounce_on:"Bounce shield on",fx_bounce_down:"Bounce shield gone",fx_mine:"Mine!",fx_crumble:"Ground collapses!",wx4:"Night (limited sight)",chn_crumble:"Crumbling Ground",chd_crumble:"After every turn the ground collapses somewhere. Stay on top and destroy your opponents.",chn_gale:"Gale Force",chd_gale:"Strong wind that changes every turn. Read the wind carefully and destroy your opponents.",chn_ammo:"One Shot",chd_ammo:"Each tank has only 6 shots for the whole level. Every one must count.",chn_dark:"Dark Night",chd_dark:"Enemies are visible only when close, right after firing or after being hit. Destroy them in the dark.",pause_title:"Paused",b_continue:"RESUME",b_newgame:"NEW GAME",
  re_win:"Round {0}/{1}: {2} won",re_tie:"Round {0}/{1}: draw",
  re_info:"Everyone gets a {0} bonus, trailing players get more (up to {1}) and the winner gets {2}. You earn {3} for each enemy destroyed, plus money for damage.",
  b_podium:"TO THE PODIUM",b_shop_next:"SHOP AND NEXT ROUND",
@@ -670,11 +672,11 @@ while(cfg.slots.length<8)cfg.slots.push(-1);while(cfg.names.length<8)cfg.names.p
 function saveCfg(){try{localStorage.setItem('tsota2',JSON.stringify(cfg));}catch(e){}}
 
 function makeTank(i,lvl,name){
-  return {i,col:COLORS[i],lvl,name,x:0,y:0,hp:100,ang:60,pow:50,inv:{baby:1,parachute:0},sel:'baby',team:-1,dev:-1,pers:null,leader:'',hitBy:null,shield:0,mag:0,shAge:null,magAge:null,
-    alive:true,wins:0,dmgDone:0,money:12000,fall:0,vy:0,acc:0,kills:0,mem:null,dHp:100,flash:0,last:null,lastImp:null,earn:{dmg:0,kills:0,nk:0,bonus:0}};
+  return {i,col:COLORS[i],lvl,name,x:0,y:0,hp:100,ang:60,pow:50,inv:{baby:1,parachute:0},sel:'baby',team:-1,dev:-1,pers:null,leader:'',hitBy:null,shield:0,mag:0,shAge:null,magAge:null,bn:0,bnAge:null,rev:0,left:0,
+    alive:true,wins:0,dmgDone:0,money:12000,fall:0,vy:0,acc:0,kills:0,mem:null,dHp:100,mhp:100,sz:1,capFree:false,flash:0,last:null,lastImp:null,earn:{dmg:0,kills:0,nk:0,bonus:0}};
 }
 function tankPos(t){return {x:t.x,y:t.y-9};}
-function maxPow(t){return uncap?100:Math.max(10,Math.min(100,Math.ceil(t.hp)));}
+function maxPow(t){return (uncap||t.capFree)?100:Math.max(10,Math.min(100,Math.ceil(t.hp)));}
 function barrelTip(t){const a=t.ang*Math.PI/180,p=tankPos(t);return {x:p.x+Math.cos(a)*17,y:p.y-Math.sin(a)*17};}
 
 /* ====== Hiukkaset ====== */
@@ -764,6 +766,7 @@ function applyDamage(t,amt,src,quiet){
     if(t.shield<=0){floatText(t.x,t.y-26,T('fx_shield_down'),'#7fe3f0');}}
   if(amt<=0)return 0;
   const dealt=Math.min(t.hp,amt);t.hp-=amt;
+  if(src&&src!==t)t.rev=1;
   if(src&&src!==t&&!sameTeam(src,t)){t.hitBy=src.i;src.dmgDone+=dealt;src.money+=dealt*6;src.earn.dmg+=dealt*6;}
   if(quiet){t.acc+=amt;if(t.acc>=6){floatText(t.x+rnd(-8,8),t.y-26,'-'+Math.round(t.acc),'#ffb36b');t.acc=0;}}
   else floatText(t.x,t.y-26,'-'+Math.round(amt),'#ff6b6b');
@@ -776,6 +779,7 @@ function applyDamage(t,amt,src,quiet){
 }
 function explode(x,y,r,dmg,owner,col){
   crater(x,y,r);
+  if(chests.length||mines.length)fieldBlast(x,y,r,owner);
   spawnBlast(x,y,r,col);
   shake=Math.max(shake,Math.min(14,r/7));
   sndBoom(r);
@@ -783,8 +787,9 @@ function explode(x,y,r,dmg,owner,col){
     for(const t of tanks){
       if(!t.alive)continue;
       const d=Math.hypot(t.x-x,(t.y-6)-y),reach=r+11;
-      if(d<reach){const f=clamp((1-d/reach)*1.25,0,1);applyDamage(t,dmg*f,owner);}
+      if(d<reach){const f=clamp((1-d/reach)*1.25,0,1);applyDamage(t,dmg*f*curMult,owner);}
     }
+    if(targets.length)chalExplode(x,y,r,dmg*curMult,owner);
   }
 }
 function doSplit(p){
@@ -794,10 +799,11 @@ function doSplit(p){
     let vx,vy;
     if(s.rv>=60&&p.w.id==='funky'){const a=srnd(0,6.283),sp=srnd(30,s.s);vx=p.vx*.4+Math.cos(a)*sp*1.6;vy=Math.sin(a)*sp*1.6-20;}
     else{vx=p.vx+(i-c)*s.s;vy=Math.max(p.vy,0)+srnd(-6,6);}
-    projs.push({x:p.x,y:p.y,vx,vy,w:WID[s.id],owner:p.owner,t:0,hops:0,trail:[],grp:p.grp,msd:p.msd,main:!!p.main&&i===Math.floor(c)});
+    projs.push({x:p.x,y:p.y,vx,vy,w:WID[s.id],owner:p.owner,t:0,hops:0,trail:[],grp:p.grp,msd:p.msd,mult:p.mult,main:!!p.main&&i===Math.floor(c)});
   }
 }
-function impact(p){
+function impact(p){curMult=p.mult||1;try{impact0(p);}finally{curMult=1;}}
+function impact0(p){
   const w=p.w,x=p.x,y=p.y;
   if(p.main&&p.owner)p.owner.lastImp={x,y};
   if(p.main&&p.owner&&p.owner.lvl&&p.owner.lastAim)p.owner.mem={tid:p.owner.lastAim.tid,dx:p.owner.lastAim.tx-x};
@@ -807,11 +813,11 @@ function impact(p){
     case 'split':explode(x,y,22,30,p.owner,w.col);break;
     case 'leap':
       explode(x,y,w.r,w.dmg,p.owner,w.col);
-      if(p.hops>0)projs.push({x,y:y-4,vx:p.vx*.85,vy:-Math.max(Math.abs(p.vy),140)*.62,w,owner:p.owner,t:0.3,hops:p.hops-1,trail:[],grp:p.grp,msd:p.msd});
+      if(p.hops>0)projs.push({x,y:y-4,vx:p.vx*.85,vy:-Math.max(Math.abs(p.vy),140)*.62,w,owner:p.owner,t:0.3,hops:p.hops-1,trail:[],grp:p.grp,msd:p.msd,mult:p.mult});
       break;
-    case 'roll':rolls.push({x:clamp(x,2,W-3),y,vx:p.vx*.25,w,owner:p.owner,t:0,still:0});spawnBlast(x,y,6,'#ffe8a3');break;
-    case 'dig':burrows.push({x,y,dx:p.vx*.4,dy:Math.max(Math.abs(p.vy),60),sp:90,dur:.75,t:0,carve:9,w,owner:p.owner,boom:false});sndBoom(14);break;
-    case 'burrow':burrows.push({x,y,dx:p.vx*.25,dy:Math.max(Math.abs(p.vy),60),sp:140,dur:.22,t:0,carve:7,w,owner:p.owner,boom:true});sndBoom(10);break;
+    case 'roll':rolls.push({x:clamp(x,2,W-3),y,vx:p.vx*.25,w,owner:p.owner,t:0,still:0,mult:p.mult});spawnBlast(x,y,6,'#ffe8a3');break;
+    case 'dig':burrows.push({x,y,dx:p.vx*.4,dy:Math.max(Math.abs(p.vy),60),sp:90,dur:.75,t:0,carve:9,w,owner:p.owner,boom:false,mult:p.mult});sndBoom(14);break;
+    case 'burrow':burrows.push({x,y,dx:p.vx*.25,dy:Math.max(Math.abs(p.vy),60),sp:140,dur:.22,t:0,carve:7,w,owner:p.owner,boom:true,mult:p.mult});sndBoom(10);break;
     case 'dirt':addDirt(x,y,w.r);spawnBlast(x,y,10,'#a47148');sndBoom(30);shake=Math.max(shake,3);break;
     case 'fire':
       explode(x,y,10,12,p.owner,w.col);
@@ -871,12 +877,14 @@ function moveProj(p,dt){
 /* ====== Fysiikka ====== */
 function stepWorld(dt){
   time+=dt;wxSim(dt);
+  if(mineQ.length)mineTick(dt);
   for(let i=projs.length-1;i>=0;i--){
     const p=projs[i];p.t+=dt;
     const ox=p.x,oy=p.y;
     moveProj(p,dt);
     if(wallMode===1){if(p.x<0){p.x=-p.x;p.vx=-p.vx;}else if(p.x>W){p.x=2*W-p.x;p.vx=-p.vx;}}
     else if(wallMode===2){if(p.x<0){p.x+=W;p.trail.length=0;}else if(p.x>=W){p.x-=W;p.trail.length=0;}}
+    if(bumpers.length)bumpBounce(p,ox,oy);
     if((p.n=(p.n||0)+1)%4===0){p.trail.push(p.x,p.y);if(p.trail.length>56)p.trail.splice(0,2);}
     if(p.n%3===0&&p.w.id!=='tracer')addPart({x:p.x,y:p.y,vx:rnd(-8,8),vy:rnd(-8,8),life:.5,max:.5,s:2.2,col:'#bbb',t:'m',drag:2});
     if((wallMode===0&&(p.x<-40||p.x>W+40))||p.y>H+60||p.t>14){
@@ -884,6 +892,7 @@ function stepWorld(dt){
       if(p.w.mv==='laser'&&p.sx!=null)trails.push({pts:[p.sx,p.sy,p.x,p.y],life:.4,beam:1});
       projs.splice(i,1);continue;}
     if(p.w.k==='split'&&p.vy>0&&p.t>.2){doSplit(p);projs.splice(i,1);continue;}
+    if(bounceCheck(p))continue;
     let hit=false;
     const near=Math.abs(p.x-ox)<60;
     if(solid(p.x,p.y)||(near&&solid((p.x+ox)/2,(p.y+oy)/2))){
@@ -891,8 +900,10 @@ function stepWorld(dt){
       if(near){const e=edgePoint(ox,oy,p.x,p.y);p.x=e.x;p.y=e.y;}
     }else for(const t of tanks){
       if(!t.alive||(t===p.owner&&p.t<.3))continue;
-      if(Math.hypot(p.x-t.x,p.y-(t.y-6))<9){hit=true;break;}
+      const z=t.sz||1;if(Math.hypot(p.x-t.x,p.y-(t.y-6*z))<9*z){hit=true;break;}
     }
+    if(!hit&&targets.length&&chalHit(p))hit=true;
+    if(!hit&&(chests.length||mines.length)&&fieldHit(p))hit=true;
     if(hit){projs.splice(i,1);impact(p);}
   }
   for(let i=rolls.length-1;i>=0;i--){
@@ -910,7 +921,7 @@ function stepWorld(dt){
       if(Math.hypot(r.x-t.x,r.y-(t.y-5))<11)boom=true;
     }
     if(Math.random()<.5)addPart({x:r.x,y:r.y,vx:rnd(-10,10),vy:-rnd(5,25),life:.4,max:.4,s:2,col:'#ccc',t:'m'});
-    if(boom){rolls.splice(i,1);explode(r.x,r.y+3,r.w.r,r.w.dmg,r.owner,r.w.col);}
+    if(boom){rolls.splice(i,1);curMult=r.mult||1;explode(r.x,r.y+3,r.w.r,r.w.dmg,r.owner,r.w.col);curMult=1;}
   }
   for(let i=burrows.length-1;i>=0;i--){
     const b=burrows[i];b.t+=dt;
@@ -920,7 +931,7 @@ function stepWorld(dt){
     if(Math.random()<.7)addPart({x:b.x,y:b.y,vx:rnd(-30,30),vy:-rnd(20,70),life:.5,max:.5,g:200,s:2,col:th.soil[0],t:'d'});
     if(b.x<0||b.x>W||b.y>H-2||b.t>=b.dur){
       burrows.splice(i,1);
-      if(b.boom)explode(clamp(b.x,0,W),Math.min(b.y,H-4),b.w.r,b.w.dmg,b.owner,b.w.col);
+      if(b.boom){curMult=b.mult||1;explode(clamp(b.x,0,W),Math.min(b.y,H-4),b.w.r,b.w.dmg,b.owner,b.w.col);curMult=1;}
     }
   }
   for(let i=fires.length-1;i>=0;i--){
@@ -983,7 +994,7 @@ function landTank(t){
   t.fall=0;t.vy=0;
 }
 function busy(){
-  if(projs.length||rolls.length||burrows.length||fires.length||pending.length)return true;
+  if(projs.length||rolls.length||burrows.length||fires.length||pending.length||mineQ.length)return true;
   for(const t of tanks){if(t.dying>0||t.air)return true;if(t.alive&&standY(t.x,t.y)>t.y+.5)return true;}
   return false;
 }
@@ -998,6 +1009,7 @@ function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h
 
 /* Kahdeksan erimuotoista tankkia: muoto auttaa erottamaan pelaajat myös värisokeana. Kaikissa piippu lähtee pisteestä (0,-9). */
 function tankBody(st,col){
+  if(chal&&chal.def.ship){shipBody(col);return;}
   const g=ctx.createLinearGradient(0,-12,0,-5);g.addColorStop(0,shade(col,.3));g.addColorStop(1,shade(col,-.35));
   const g2=ctx.createRadialGradient(-1.5,-13,.5,0,-10.5,6);g2.addColorStop(0,shade(col,.55));g2.addColorStop(1,shade(col,-.3));
   const line='rgba(0,0,0,.4)';
@@ -1053,6 +1065,11 @@ function tankIcon(st,col,cx,cy,sc){
   ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);tankBody(st,col);ctx.restore();
 }
 function drawTank(t){
+  const z=t.sz||1;
+  if(z===1){drawTank0(t);return;}
+  ctx.save();ctx.translate(t.x,t.y);ctx.scale(z,z);ctx.translate(-t.x,-t.y);drawTank0(t);ctx.restore();
+}
+function drawTank0(t){
   const gy=t.y;
   const rot=t.alive?0:(t.rot||0);
   const tilt=(rot||t.noTilt)?0:clamp(Math.atan2(standY(t.x+7,t.y-5)-standY(t.x-7,t.y-5),14),-.7,.7);
@@ -1085,6 +1102,11 @@ function drawTank(t){
     const k=clamp(t.shield/250,.25,1),pul=.5+.5*Math.sin(time*5);
     ctx.fillStyle='rgba(80,210,235,'+(.1+.1*k)+')';ctx.strokeStyle='rgba(140,240,255,'+(.45+.3*pul)+')';ctx.lineWidth=1.6;
     ctx.beginPath();ctx.arc(t.x,t.y-8,16,0,6.283);ctx.fill();ctx.stroke();
+  }
+  if(t.bn>0){
+    ctx.strokeStyle='rgba(140,233,154,.75)';ctx.fillStyle='rgba(140,233,154,.1)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(t.x,t.y-8,17,0,6.283);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#b2f2bb';for(let i=0;i<t.bn;i++){ctx.beginPath();ctx.arc(t.x-4+i*8,t.y-27,2.4,0,6.283);ctx.fill();}
   }
   if(t.mag>0){
     const ph=time*1.6;
@@ -1149,10 +1171,10 @@ function drawHud(){
     fitFont(t.name,cw-76-(t.team>=0?16:0),17,700,'"Chakra Petch",system-ui,sans-serif');
     ctx.fillText(t.name,x+34,y+13);
     ctx.textAlign='right';ctx.font='700 15px "Chakra Petch",system-ui,sans-serif';
-    ctx.fillStyle='#ffd27a';ctx.fillText(t.wins+'★',x+cw-8,y+13);
+    ctx.fillStyle='#ffd27a';ctx.fillText(chal?(chal.def.ammo?t.left+'● ':'')+Math.ceil(t.hp):t.wins+'★',x+cw-8,y+13);
     const bw=cw-16;
     ctx.fillStyle='rgba(255,255,255,.14)';rr(x+8,y+27,bw,7,3.5);ctx.fill();
-    const k=clamp(t.dHp/100,0,1);
+    const k=clamp(t.dHp/(t.mhp||100),0,1);
     if(k>0){ctx.fillStyle=k>.5?'#56B4E9':k>.25?'#F0E442':'#D55E00';rr(x+8,y+27,Math.max(5,bw*k),7,3.5);ctx.fill();}
     if(t.shield>0){ctx.strokeStyle='#7fe3f0';ctx.lineWidth=1.6;rr(x+8,y+27,Math.max(5,bw*clamp(t.shield/100,0,1)),7,3.5);ctx.stroke();}
   }
@@ -1167,6 +1189,7 @@ function drawHud(){
   ctx.beginPath();ctx.moveTo(ax-dir*len/2,wy);ctx.lineTo(ax+dir*len/2,wy);ctx.stroke();
   ctx.beginPath();ctx.moveTo(ax+dir*(len/2+6),wy);ctx.lineTo(ax+dir*(len/2-2),wy-5);ctx.lineTo(ax+dir*(len/2-2),wy+5);ctx.closePath();ctx.fill();
   if(ww<1){ctx.fillStyle='rgba(10,14,22,.6)';}
+  if(chal)drawChalHud();
 }
 
 /* ====== Kamera ja tähtäysapu ====== */
@@ -1314,7 +1337,7 @@ function draw(){
     g.addColorStop(0,'rgba(255,120,30,0)');g.addColorStop(.5,'rgba(255,150,40,'+(.35*fade)+')');g.addColorStop(1,'rgba(255,120,30,0)');
     ctx.fillStyle=g;ctx.fillRect(f.x-f.r,surf(f.x)-14,f.r*2,22);
   }
-  for(const t of tanks)drawTank(t);
+  for(const t of tanks)if(!fogHide(t))drawTank(t);
   const t=tanks[cur];
   if(t&&t.alive&&phase==='aim'){
     const ay=t.y-34+Math.sin(time*6)*2;
@@ -1330,20 +1353,23 @@ function draw(){
     const ra=r.x*.3;ctx.moveTo(r.x,r.y-rad+1);ctx.lineTo(r.x+Math.cos(ra)*rad,r.y-rad+1+Math.sin(ra)*rad);ctx.stroke();
   }
   for(const p of projs)drawProj(p);
+  drawFields();
+  if(chal)drawChal();
   drawFx();
   drawWeather();
   drawSay();
   ctx.restore();
+  if(pix)pixelate();
   if(tanks.length)drawHud();
 }
 
 /* ====== Sää: aurinko, ukkonen, lumipyry ====== */
-const WX_IDS=['sun','thunder','snow'],WX_ICON={sun:'☀',thunder:'⛈',snow:'❄'};
+const WX_IDS=['sun','thunder','snow','night'],WX_ICON={sun:'☀',thunder:'⛈',snow:'❄',night:'☾'};
 let wx='sun',wxP=[],wxFlash=0,wxBolt=null,wxBoltAt=null,wxFar=0;
-function wxWindK(){return wx==='sun'?.6:wx==='thunder'?1.5:1.3;}
-function wxWindMax(){return wx==='sun'?45:wx==='thunder'?90:75;}
+function wxWindK(){return (wx==='sun'?.6:wx==='thunder'?1.5:wx==='night'?.9:1.3)*(chal&&chal.def.wk!=null?chal.def.wk:1);}
+function wxWindMax(){return (wx==='sun'?45:wx==='thunder'?90:wx==='night'?50:75)*(chal&&chal.def.wk!=null?chal.def.wk:1);}
 function setWeather(){
-  const c=NET.active?NET.weather:(cfg.weather|0);
+  const c=chal?(chal.def.wx|0||1):NET.active?NET.weather:(cfg.weather|0);
   wx=c>0?WX_IDS[c-1]:spick(WX_IDS);
   wxP=[];wxFlash=0;wxBolt=null;wxBoltAt=null;wxFar=rnd(3,8);
   const n=Math.round((wx==='thunder'?170:wx==='snow'?120:0)*(W*H)/(800*450)*.8);
@@ -1392,6 +1418,7 @@ function wxAnim(dt){ // joka kuva
 }
 function drawWeather(){
   if(phase==='menu'&&!tanks.length)return;
+  if(wx==='night'){drawNight();return;}
   if(wx==='sun'){
     if(th&&th.stars)return; // yöteemassa ei aurinkoa
     const sx=th.sun[0]*W,sy=th.sun[1]*H; // sama paikka kuin taustan auringolla
@@ -1436,6 +1463,7 @@ function simShot(x0,y0,ang,pow,wnd,mv){
     if(mv==='glide'&&vy>0&&n*dt>.2){vy=Math.min(vy+G*.22*dt,55);vx+=wnd*dt*.6;vx-=vx*.25*dt;}
     else{vy+=G*dt;vx+=wnd*dt;}
     x+=vx*dt;y+=vy*dt;
+    if(bumpers.length){const q={x,y,vx,vy,sim:1};if(bumpBounce(q,ox,oy)){x=q.x;y=q.y;vx=q.vx;vy=q.vy;}}
     if(wallMode===1){if(x<0){x=-x;vx=-vx;}else if(x>W){x=2*W-x;vx=-vx;}}
     else if(wallMode===2){if(x<0)x+=W;else if(x>=W)x-=W;}
     if((wallMode===0&&(x<-40||x>W+40))||y>H+60)return {x,y,vx,out:true};
@@ -1517,6 +1545,7 @@ function aiChooseWeapon(t,target){
   return enough.length?enough[0]:strong[0];
 }
 function aiChooseTarget(t){
+  const tg=aiTarget(t);if(tg)return tg;
   const en=tanks.filter(o=>o!==t&&o.alive&&!sameTeam(t,o));
   if(!en.length)return null;
   const L=t.lvl;
@@ -1543,6 +1572,7 @@ function aiStart(t){
   if(t.shield<=0&&Math.random()<sp){
     if(t.inv.heavy_shield>0)ai.acts.push('heavy_shield');else if(t.inv.shield>0)ai.acts.push('shield');
   }
+  if(!(t.bn>0)&&t.inv.bounce>0&&Math.random()<.3+sp*.4)ai.acts.push('bounce');
   if(t.mag<=0&&t.inv.magnet>0&&Math.random()<.4+sp*.5+(t.pers==='def'?.3:0))ai.acts.push('magnet');
   if(t.hp<=55&&t.inv.repair>0&&t.lvl>=2)ai.acts.push('repair');
 }
@@ -1593,13 +1623,13 @@ function aiBuy(t){
   const L=t.lvl;if(!L)return;
   const tries=Math.max(1,Math.round(L*3*(t.pers==='snip'?.6:1)));
   for(let i=0;i<tries;i++){
-    const c=WP.filter(w=>!w.hid&&!w.inf&&w.price<=t.money&&(t.inv[w.id]||0)<12&&!['dirt','dig','tracer'].includes(w.k)&&(w.k!=='roll'||LV[L].roll));
+    const c=WP.filter(w=>!w.hid&&!w.inf&&w.price<=t.money&&(t.inv[w.id]||0)<12&&!['dirt','dig','tracer','flame'].includes(w.k)&&(w.k!=='roll'||LV[L].roll));
     if(!c.length)break;
     if(L===1&&Math.random()<.7)continue;
     let wsum=0;const ws=c.map(w=>{
       let v=1;
       if(L>=3)v+=w.price/4000;
-      if(L>=3&&(w.k==='shield'||w.k==='chute'||w.k==='repair'||w.k==='magnet'))v+=3;
+      if(L>=3&&(w.k==='shield'||w.k==='chute'||w.k==='repair'||w.k==='magnet'||w.k==='bounce'))v+=3;
       if(L>=2){const P=t.pers;
         if(P==='def'&&['shield','chute','repair','magnet'].includes(w.k))v+=4;
         if((P==='aggr'||P==='bers')&&(w.dmg||0)>=90)v+=2.5;
@@ -1937,7 +1967,7 @@ function renderLobby(){
     if(!N)hostCfg+=sel('nai',T('net_ai'),Array.from({length:Math.max(0,maxT-P.length)+1},(_,k)=>op(k,C.ai,k)).join(''));
     if(N||C.ai)hostCfg+=sel('nlv',T('net_lvl'),[1,2,3,4,5].map(k=>op(k,C.lvl,rankName(k))).join(''));
     hostCfg+=sel('nrd',T('slot_rounds'),[3,5,10].map(k=>op(k,C.rounds,k)).join(''))+sel('nwl',T('slot_walls'),op(0,C.walls,T('wall0'))+op(1,C.walls,T('wall1'))+op(2,C.walls,T('wall2')))+
-      sel('nwx',T('slot_weather'),op(0,C.weather,T('wx0'))+op(1,C.weather,'☀ '+T('wx1'))+op(2,C.weather,'⛈ '+T('wx2'))+op(3,C.weather,'❄ '+T('wx3')));
+      sel('nwx',T('slot_weather'),op(0,C.weather,T('wx0'))+op(1,C.weather,'☀ '+T('wx1'))+op(2,C.weather,'⛈ '+T('wx2'))+op(3,C.weather,'❄ '+T('wx3'))+op(4,C.weather,'☾ '+T('wx4')));
   }
   showOv('<div class="card"><h2>'+T('net_title')+'</h2><p>'+T('net_code_is')+'</p><div class="hsname" style="color:var(--accent);letter-spacing:.25em" id="roomcode">'+esc(NET.code)+'</div>'+
     '<div class="teamhead">'+T('net_players',P.length,NET_MAX)+'</div>'+rows+
@@ -2018,15 +2048,17 @@ function netApplyAim(m){
   t.ang=clamp(+m.ang||0,0,180);t.pow=clamp(+m.pow||5,5,100);if(WID[m.sel]&&(WID[m.sel].inf||(t.inv[m.sel]||0)>0))t.sel=m.sel;lastUI='';
 }
 function netSnap(){
-  return {g:Array.from(ground),w:wind,it:idleTurns,uc:uncap,t:tanks.map(t=>({x:t.x,y:t.y,hp:t.hp,al:t.alive?1:0,mo:t.money,sh:t.shield,sa:t.shAge,mg:t.mag,ma:t.magAge,wi:t.wins,ki:t.kills,dd:t.dmgDone,iv:t.inv,ea:t.earn}))};
+  return {ch:chests.map(c=>c.alive?1:0),mn:mines.map(m=>m.alive?1:0),g:Array.from(ground),w:wind,it:idleTurns,uc:uncap,t:tanks.map(t=>({x:t.x,y:t.y,hp:t.hp,al:t.alive?1:0,mo:t.money,sh:t.shield,sa:t.shAge,mg:t.mag,ma:t.magAge,bn:t.bn|0,ba:t.bnAge,rv:t.rev|0,wi:t.wins,ki:t.kills,dd:t.dmgDone,iv:t.inv,ea:t.earn}))};
 }
 function netApplySnap(s){
   if(!s)return;
   for(let i=0;i<W&&i<s.g.length;i++)ground[i]=s.g[i];
   mask.fill(0);for(let x=0;x<W;x++){const g=clamp(Math.round(ground[x]),1,H-5);for(let y=g;y<H;y++)mask[y*W+x]=1;}
   terrDirty=true;
+  if(s.ch)s.ch.forEach((v,i)=>{if(chests[i])chests[i].alive=!!v;});
+  if(s.mn)s.mn.forEach((v,i)=>{if(mines[i])mines[i].alive=!!v;});
   wind=s.w;if(s.it!=null){idleTurns=s.it;uncap=!!s.uc;lastUI='';}
-  s.t.forEach((o,i)=>{const t=tanks[i];if(!t)return;t.x=o.x;t.y=o.y;t.hp=o.hp;t.dHp=o.hp;t.alive=!!o.al;t.money=o.mo;t.shield=o.sh;t.shAge=o.sa;t.mag=o.mg;t.magAge=o.ma;t.wins=o.wi;t.kills=o.ki;t.dmgDone=o.dd||0;t.inv=o.iv;t.earn=o.ea;});
+  s.t.forEach((o,i)=>{const t=tanks[i];if(!t)return;t.x=o.x;t.y=o.y;t.hp=o.hp;t.dHp=o.hp;t.alive=!!o.al;t.money=o.mo;t.shield=o.sh;t.shAge=o.sa;t.mag=o.mg;t.magAge=o.ma;t.bn=o.bn|0;t.bnAge=o.ba==null?null:o.ba;t.rev=o.rv|0;t.wins=o.wi;t.kills=o.ki;t.dmgDone=o.dd||0;t.inv=o.iv;t.earn=o.ea;});
 }
 function turnDone(){ // isäntä päättää vuoron lopun ja lähettää tarkan tilan; vieraat odottavat
   if(NET.active&&NET.role==='guest')return;
@@ -2182,6 +2214,453 @@ function netApplyResync(m){
     phase='over';roundEndOverlay(m.wn>=0?tanks[m.wn]:null);
   }
 }
+/* ====== Päivän haaste ====== */
+let chal=null,bumpers=[],targets=[],waterY=0,curMult=1,pix=false,pxCv=null;
+const CH_URL='https://kallleri.github.io/tykkisota/';
+const KIT={missile:30,leap:6,cluster:6,mirv:4,baby_nuke:4};
+const H_KIT={missile:8,mirv:3,leap:3,baby_nuke:2,cluster:3};
+const TH_MOON={sky:['#02030a','#0a0f24','#1b2547'],sun:[.72,.2,'#7ab8ff'],soil:['#92929c','#5c5c68','#2c2c36'],grass:'#d2d2dc',mtn:['#3c3c4c','#2a2a38'],stars:1};
+const TH_SEA={sky:['#2a79c4','#7ec3ef','#d9f1ff'],sun:[.75,.2,'#fff6c8'],soil:['#d9c08a','#b8995f','#8a6f3f'],grass:'#f2e2b0',mtn:['#6f9bc0','#5683a8'],stars:0};
+const CH_DEFS=[
+ {id:'horde',limit:14,hum:{n:4,hp:45,free:1,sz:.8,inv:H_KIT},ai:{n:1,lvl:3,hp:260,shield:100,sz:1.7,free:1,inv:Object.assign({nuke:3},KIT)}},
+ {id:'moon',limit:18,G:100,wk:.25,theme:'moon',hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'bit8',limit:18,pix:1,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'kollaa',limit:14,wx:3,theme:4,hum:{n:1,hp:200,free:1,shield:120,inv:{missile:30,cluster:10,mirv:6,baby_nuke:4}},ai:{n:5,lvl:2,hp:40,sz:.75,free:1}},
+ {id:'naval',limit:18,ship:1,theme:'sea',hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'flag',limit:18,tg:.45,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'core',limit:12,tg:.5,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'pinball',limit:18,bump:5,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'crumble',limit:16,crumble:1,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'gale',limit:16,wk:2.2,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'ammo',limit:12,ammo:6,hum:{n:2,hp:100,inv:{missile:4,baby_nuke:3,leap:2}},ai:{n:2,lvl:3,hp:100}},
+ {id:'dark',limit:16,wx:4,theme:2,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}}
+];
+function hashStr(s){let h=2166136261>>>0;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
+function chDate(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function chYesterday(){const d=new Date();d.setDate(d.getDate()-1);return chDate(d);}
+function chDayNo(ds){const p=ds.split('-').map(Number);return Math.floor(Date.UTC(p[0],p[1]-1,p[2])/864e5);}
+function chIndex(ds){return ((chDayNo(ds)%CH_DEFS.length)+CH_DEFS.length)%CH_DEFS.length;}
+function chLoad(){try{return JSON.parse(localStorage.getItem('tsota2ch')||'null')||{};}catch(e){return {};}}
+function chSave(o){try{localStorage.setItem('tsota2ch',JSON.stringify(o));}catch(e){}}
+function chStreak(s,ds){return (s.last===ds||s.last===chYesterday())?(s.streak|0):0;}
+
+function chalReset(){
+  const was=!!chal;
+  chal=null;G=240;pix=false;waterY=0;bumpers=[];targets=[];curMult=1;
+  if(was){teamMode=0;wx='sun';}
+}
+function chalStart(idx,ds){
+  chalReset();
+  ds=ds||chDate();if(idx==null)idx=chIndex(ds);
+  const def=CH_DEFS[idx],seed=hashStr('tykki'+ds);
+  chal={def,ds,idx,seed,turns:0,n0:0,cd:[0,0],done:false};
+  const test=(typeof window!=='undefined'&&window.CHAL_TEST_LVL)|0;
+  tanks=[];
+  const mk=(team,g,k,total)=>{
+    const t=makeTank(tanks.length,team?g.lvl:test,'');
+    t.team=team;t.mhp=g.hp;t.sz=g.sz||1;t.capFree=!!g.free;t.ccfg={hp:g.hp,shield:g.shield||0};
+    t.inv=Object.assign({baby:1,parachute:0},g.inv||{});
+    if(team){
+      const L=LEADERS[(hashStr(ds+'L')+k*13+idx*5)%LEADERS.length];
+      t.leader=L;t.pers=persOf(L);t.name=rankName(g.lvl)+' '+((LEADER_TR[LANG]||{})[L]||L);
+    }else t.name=T('ch_you')+(total>1?' '+(k+1):'');
+    t.key=(k+.5)/total+(team?.0001:0);
+    tanks.push(t);
+  };
+  for(let k=0;k<def.hum.n;k++)mk(0,def.hum,k,def.hum.n);
+  for(let k=0;k<def.ai.n;k++)mk(1,def.ai,k,def.ai.n);
+  tanks.sort((a,b)=>a.key-b.key);
+  tanks.forEach((t,i)=>{t.i=i;t.col=COLORS[i];});
+  chal.n0=tanks.length;
+  teamMode=2;matchSeed=seed;round=1;maxRounds=1;wallMode=0;
+  $('app').classList.remove('fin');
+  startRound();
+}
+/* kutsutaan startRoundista */
+function chalWorld(){
+  const d=chal.def;
+  G=d.G||240;pix=!!d.pix;waterY=0;bumpers=[];targets=[];
+  if(d.theme!=null)th=d.theme==='moon'?TH_MOON:d.theme==='sea'?TH_SEA:THEMES[d.theme];
+  if(d.ship){
+    waterY=Math.round(H*.8);ground.fill(waterY);
+    for(let k=0;k<2;k++){
+      const c=srnd(W*.45,W*.55),hw=srnd(28,46),hh=srnd(32,62);
+      for(let x=Math.floor(c-hw);x<=c+hw;x++){const u=(x-c)/hw,h=hh*Math.pow(Math.max(0,1-u*u),.8);ground[x]=Math.min(ground[x],waterY-h);}
+    }
+  }
+  if(d.bump){
+    const pts=[];let tries=0;
+    while(pts.length<d.bump&&tries++<200){
+      const x=srnd(W*.2,W*.8),y=srnd(H*.27,H*.58);
+      if(pts.every(p=>Math.hypot(p.x-x,p.y-y)>95))pts.push({x,y});
+    }
+    bumpers=pts.map(p=>({x:p.x,y:p.y,hs:13,fl:-9}));
+  }
+}
+function chalApplyTanks(){
+  for(const t of tanks){
+    t.hp=t.dHp=t.mhp;t.shield=t.ccfg.shield;t.shAge=null;t.left=chal.def.ammo||0;
+  }
+}
+function flatAt(x,y,r){for(let k=-r;k<=r;k++){const i=Math.round(x)+k;if(i>=0&&i<W)ground[i]=y;}}
+function mkTarget(kind,team,x,y0,hp,r){
+  return {kind,team,x,y0,hp,mhp:hp,r,alive:true,shield:0,money:0,mag:0,i:100+targets.length,get y(){return this.kind==='flag'?surf(this.x)-16:this.y0;}};
+}
+function chalPlace(){
+  const d=chal.def;
+  if(d.ship)for(const t of tanks)flatAt(t.x,waterY,16);
+  if(d.id==='flag'){
+    const m0=tanks.filter(t=>t.team===0).reduce((a,t)=>a+t.x,0)/Math.max(1,tanks.filter(t=>t.team===0).length);
+    const side=m0<W/2?0:1,fx=[side?W-16:16,side?16:W-16];
+    for(let k=0;k<2;k++){const y=Math.round(surf(fx[k]));flatAt(fx[k],y,9);targets.push(mkTarget('flag',k,fx[k],y,80,13));}
+  }
+  if(d.id==='core'){
+    const y=clamp(surf(W/2)-60,125,H*.55);
+    targets.push(mkTarget('core',-1,W/2,y,500,18));
+  }
+}
+function tgDamage(tg,amt,owner){
+  if(!tg.alive||amt<=0)return;
+  const dealt=Math.min(tg.hp,amt);tg.hp-=amt;
+  if(owner&&!(tg.kind==='flag'&&owner.team===tg.team)){
+    owner.dmgDone+=dealt;
+    if(tg.kind==='core'&&owner.team>=0)chal.cd[owner.team]+=dealt;
+  }
+  floatText(tg.x,tg.y-24,'-'+Math.round(amt),'#ffb36b');
+  if(tg.hp<=0){tg.hp=0;tg.alive=false;spawnBlast(tg.x,tg.y,tg.kind==='core'?60:30,'#ffd166');shake=Math.max(shake,8);sndBoom(40);}
+}
+function chalExplode(x,y,r,dmg,owner){
+  for(const tg of targets){
+    if(!tg.alive)continue;
+    const d=Math.hypot(tg.x-x,tg.y-y),reach=r+tg.r;
+    if(d<reach)tgDamage(tg,dmg*clamp((1-d/reach)*1.25,0,1),owner);
+  }
+}
+function chalHit(p){
+  for(const tg of targets)if(tg.alive&&Math.hypot(p.x-tg.x,p.y-tg.y)<tg.r)return true;
+  return false;
+}
+function aiTarget(t){
+  if(!chal||!chal.def.tg||Math.random()>=chal.def.tg)return null;
+  const c=targets.filter(g=>g.alive&&(g.kind==='core'||g.team!==t.team));
+  return c.length?c[Math.floor(Math.random()*c.length)]:null;
+}
+/* kimmokekuutiot: käyttää sekä oikea ammus että tekoälyn simulaatio */
+function bumpBounce(p,ox,oy){
+  for(const b of bumpers){
+    const h=b.hs+1.5;
+    if(Math.abs(p.x-b.x)<h&&Math.abs(p.y-b.y)<h){
+      const outX=Math.abs(ox-b.x)>=h,outY=Math.abs(oy-b.y)>=h;
+      if(outX||!outY){p.vx=-p.vx;p.x=b.x+Math.sign(ox-b.x||p.vx)*h;}
+      if(outY||!outX){p.vy=-p.vy;p.y=b.y+Math.sign(oy-b.y||p.vy)*h;}
+      if(p.sim)return true;
+      p.mult=Math.min(4,(p.mult||1)+.5);b.fl=time;
+      floatText(b.x,b.y-b.hs-8,'×'+p.mult.toFixed(1).replace(/\.0$/,''),'#ff9ff3');
+      addPart({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-30,30),life:.3,max:.3,s:3,col:'#ff9ff3',t:'f'});
+      return true;
+    }
+  }
+  return false;
+}
+/* ====== Vuoron jälkeinen arviointi ====== */
+function chalTurn(){
+  if(chal.done)return true;
+  chal.turns++;
+  const a0=tanks.some(t=>t.team===0&&t.alive),a1=tanks.some(t=>t.team===1&&t.alive);
+  let res=null;
+  const d=chal.def;
+  if(!a1&&!a0)res='lose';
+  else if(!a1)res='win';
+  else if(!a0)res='lose';
+  const fl=targets.filter(g=>g.kind==='flag');
+  if(!res&&fl.length){
+    if(!fl[1].alive&&fl[0].alive)res='win';
+    else if(!fl[0].alive)res='lose';
+  }
+  const core=targets.find(g=>g.kind==='core');
+  const timeUp=chal.turns>=d.limit*chal.n0||(d.ammo&&tanks.every(t=>!t.alive||t.left<=0));
+  if(!res&&core&&(!core.alive||timeUp)){res=chal.cd[0]>chal.cd[1]?'win':'lose';}
+  if(!res&&timeUp)res='time';
+  if(!res)return false;
+  chalFinish(res);return true;
+}
+function chalScore(win){
+  const hum=tanks.filter(t=>t.team===0);
+  const dmg=Math.round(hum.reduce((a,t)=>a+t.dmgDone,0));
+  const rounds=Math.ceil(chal.turns/chal.n0);
+  const left=Math.max(0,chal.def.limit-rounds);
+  const surv=Math.round(hum.reduce((a,t)=>a+(t.alive?t.hp:0),0));
+  const score=(win?1000:0)+Math.min(500,dmg)+(win?left*10+Math.min(300,surv):0);
+  return {score,dmg,rounds,surv,left};
+}
+function chalFinish(res){
+  chal.done=true;phase='over';
+  const win=res==='win',sc=chalScore(win);
+  const s=chLoad();s.days=s.days||{};
+  const day=s.days[chal.ds]||{best:0,win:false};
+  const newBest=sc.score>day.best;
+  if(newBest)day.best=sc.score;
+  s.played=(s.played|0)+1;
+  if(win&&!day.win){day.win=true;s.wins=(s.wins|0)+1;if(s.last!==chal.ds){s.streak=(s.last===chYesterday())?(s.streak|0)+1:1;s.last=chal.ds;}}
+  s.days[chal.ds]=day;
+  const keys=Object.keys(s.days).sort();while(keys.length>40)delete s.days[keys.shift()];
+  chSave(s);
+  chal.res={res,sc,newBest,streak:chStreak(s,chal.ds)};
+  setTimeout(()=>{if(chal&&chal.done)chalResultCard();},1200);
+}
+function chalName(def){return T('chn_'+def.id);}
+function chalIntro(){
+  const ds=chDate(),idx=chIndex(ds),def=CH_DEFS[idx],s=chLoad(),day=(s.days||{})[ds];
+  showOv('<div class="card">'+langPicker()+'<h2>'+T('ch_title')+'</h2><p style="margin:0 0 6px;opacity:.75">'+ds+'</p>'+
+    '<h2 style="color:var(--accent);margin:4px 0">'+chalName(def)+'</h2><p>'+T('chd_'+def.id)+'</p>'+
+    '<p><small>'+T('ch_limit',def.limit)+'</small></p>'+
+    '<div class="slot"><span style="flex:1">'+T('ch_best')+'</span><b>'+(day?day.best+(day.win?' ✓':''):'–')+'</b></div>'+
+    '<div class="slot"><span style="flex:1">'+T('ch_streak')+'</span><b>'+chStreak(s,ds)+'</b></div>'+
+    '<div class="slot"><span style="flex:1">'+T('ch_wins')+'</span><b>'+(s.wins|0)+'</b></div>'+
+    '<button class="go" id="chgo">'+T('ch_start')+'</button><button class="go alt" id="chback">'+T('ch_back')+'</button></div>');
+  bindLang(chalIntro);
+  $('chgo').onclick=()=>{audio();chalStart(idx,ds);};
+  $('chback').onclick=showSetup;
+}
+function chalShareText(){
+  const c=chal,r=c.res,win=r.res==='win';
+  return T('ch_share_text',c.ds,chalName(c.def),(win?'🏆 ':'💥 ')+T(win?'ch_win':'ch_lose'),r.sc.score,r.sc.rounds,CH_URL);
+}
+function chalResultCard(){
+  const r=chal.res,win=r.res==='win',sc=r.sc;
+  showOv('<div class="card"><h2>'+(win?T('ch_win'):r.res==='time'?T('ch_time'):T('ch_lose'))+'</h2><p style="margin:0 0 6px;opacity:.75">'+chalName(chal.def)+'</p>'+
+    '<div class="slot"><span style="flex:1"><b>'+T('ch_score')+'</b></span><b style="color:var(--accent)">'+sc.score+(r.newBest?' ★ '+T('ch_new_best'):'')+'</b></div>'+
+    '<div class="slot"><span style="flex:1">'+T('ch_dmg')+'</span><b>'+sc.dmg+'</b></div>'+
+    '<div class="slot"><span style="flex:1">'+T('ch_rounds')+'</span><b>'+sc.rounds+'/'+chal.def.limit+'</b></div>'+
+    '<div class="slot"><span style="flex:1">'+T('ch_streak')+'</span><b>'+r.streak+'</b></div>'+
+    '<textarea id="chtx" readonly rows="4" style="display:none;width:100%;margin-top:8px"></textarea>'+
+    '<button class="go" id="chsh">'+T('ch_share')+'</button><button class="go alt" id="chre">'+T('ch_retry')+'</button><button class="go alt" id="chmn">'+T('ch_menu')+'</button></div>');
+  $('chsh').onclick=()=>{
+    const txt=chalShareText(),ta=$('chtx');
+    ta.value=txt;ta.style.display='block';ta.select();
+    try{navigator.clipboard.writeText(txt).then(()=>{$('chsh').textContent=T('ch_copied');},()=>{});}catch(e){}
+  };
+  $('chre').onclick=()=>{audio();chalStart(chal.idx,chal.ds);};
+  $('chmn').onclick=showSetup;
+}
+/* ====== Piirto ====== */
+function drawChal(){
+  const d=chal.def;
+  for(const b of bumpers){
+    const h=b.hs,f=time-b.fl<.25,g=ctx.createLinearGradient(b.x-h,b.y-h,b.x+h,b.y+h);
+    g.addColorStop(0,f?'#fff':'#ff9ff3');g.addColorStop(1,f?'#ffd1f6':'#a61e8f');
+    ctx.fillStyle=g;ctx.strokeStyle='#2b0a3d';ctx.lineWidth=2;rr(b.x-h,b.y-h,h*2,h*2,4);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.2;rr(b.x-h+4,b.y-h+4,h*2-8,h*2-8,2);ctx.stroke();
+    ctx.fillStyle='#2b0a3d';ctx.font='700 14px "Chakra Petch",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',b.x,b.y+1);
+  }
+  for(const tg of targets){
+    const x=tg.x,y=tg.y;
+    if(tg.kind==='flag'){
+      const col=TEAM_COL[tg.team],by=surf(x);
+      ctx.strokeStyle='#2a2d33';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x,by-(tg.alive?36:10));ctx.stroke();
+      if(tg.alive){
+        const w=Math.sin(time*5)*2;
+        ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(x,by-36);ctx.lineTo(x+19,by-31+w);ctx.lineTo(x,by-24);ctx.closePath();ctx.fill();ctx.stroke();
+      }
+    }else{
+      const pul=.5+.5*Math.sin(time*3);
+      if(tg.alive){
+        const g=ctx.createRadialGradient(x,y,2,x,y,tg.r+10);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,209,102,'+(.6+.3*pul)+')');g.addColorStop(1,'rgba(255,150,40,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,tg.r+10,0,6.283);ctx.fill();
+        ctx.strokeStyle='#ffe08a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,tg.r,0,6.283);ctx.stroke();
+      }
+    }
+    if(tg.alive){
+      const bw=34,k=clamp(tg.hp/tg.mhp,0,1),by2=y-(tg.kind==='flag'?26:tg.r+12);
+      ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-bw/2,by2,bw,4);
+      ctx.fillStyle=k>.5?'#56B4E9':k>.25?'#F0E442':'#D55E00';ctx.fillRect(x-bw/2,by2,bw*k,4);
+      if(tg.kind==='core'){ // joukkueiden osuus
+        const tot=chal.cd[0]+chal.cd[1];
+        if(tot>0){ctx.fillStyle=TEAM_COL[0];ctx.fillRect(x-bw/2,by2+5,bw*chal.cd[0]/tot,3);ctx.fillStyle=TEAM_COL[1];ctx.fillRect(x-bw/2+bw*chal.cd[0]/tot,by2+5,bw*chal.cd[1]/tot,3);}
+      }
+    }
+  }
+  if(waterY){
+    const g=ctx.createLinearGradient(0,waterY,0,H);g.addColorStop(0,'rgba(40,140,215,.86)');g.addColorStop(1,'rgba(8,40,92,.97)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,waterY+1);
+    for(let x=0;x<=W;x+=8)ctx.lineTo(x,waterY+1+Math.sin(x*.05+time*2)*1.6);
+    ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.4;ctx.beginPath();
+    for(let x=0;x<=W;x+=8){const y=waterY+1+Math.sin(x*.05+time*2)*1.6;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+  }
+}
+function shipBody(col){
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,2,15,2,0,0,6.283);ctx.fill();
+  ctx.fillStyle='#2d3340';ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.moveTo(-15,-7);ctx.lineTo(15,-7);ctx.lineTo(10,2);ctx.lineTo(-11,2);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=col;ctx.fillRect(-10,-10.5,20,3.5);ctx.strokeRect(-10,-10.5,20,3.5);
+  ctx.fillStyle=shade(col,.2);ctx.fillRect(-4,-14.5,8,4);ctx.strokeRect(-4,-14.5,8,4);
+}
+function pixelate(){
+  const pw=200,ph=Math.round(pw*H/W);
+  if(!pxCv)pxCv=document.createElement('canvas');
+  if(pxCv.width!==pw||pxCv.height!==ph){pxCv.width=pw;pxCv.height=ph;}
+  const c=pxCv.getContext('2d');c.imageSmoothingEnabled=true;c.clearRect(0,0,pw,ph);c.drawImage(cv,0,0,pw,ph);
+  const im=c.getImageData(0,0,pw,ph),a=im.data;
+  for(let i=0;i<a.length;i+=4){a[i]=Math.round(a[i]/64)*64;a[i+1]=Math.round(a[i+1]/64)*64;a[i+2]=Math.round(a[i+2]/64)*64;a[i+3]=255;}
+  c.putImageData(im,0,0);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(pxCv,0,0,pw,ph,0,0,cv.width,cv.height);ctx.restore();
+}
+function drawChalHud(){
+  const n=tanks.length,perRow=(n*196-8<=W-8)?n:Math.ceil(n/2),rows=Math.ceil(n/perRow),wy=4+rows*44+10;
+  const rd=clamp(Math.floor(chal.turns/chal.n0)+1,1,chal.def.limit);
+  ctx.textBaseline='middle';ctx.textAlign='right';
+  ctx.fillStyle='rgba(10,14,22,.6)';rr(W-122,wy-13,114,26,13);ctx.fill();
+  ctx.fillStyle='#e9eef7';ctx.font='600 15px Inter,system-ui,sans-serif';
+  ctx.fillText('⏱ '+T('ch_round',rd,chal.def.limit),W-16,wy+1);
+  ctx.textAlign='left';ctx.fillStyle='rgba(10,14,22,.6)';
+  const nm=chalName(chal.def);ctx.font='600 14px Inter,system-ui,sans-serif';
+  const tw=Math.min(190,ctx.measureText(nm).width+22);rr(8,wy-13,tw,26,13);ctx.fill();
+  ctx.fillStyle='#ffd27a';ctx.fillText(nm,18,wy+1,tw-14);
+}
+
+/* ====== Arkut, miinat, liekinheitin, yö ====== */
+let chests=[],mines=[],mineQ=[];
+const GOLD_ITEMS=['nuke','mega_nuke','deaths_head','hot_napalm','bunker','heavy_shield','bounce','mirv','heavy_roller'];
+const SILV_ITEMS=['missile','baby_nuke','cluster','leap','shield','magnet','parachute','digger','napalm','flame'];
+const MINE_TYPES=['missile','nuke','napalm','mirv','cluster'];
+function fieldsRoll(){
+  chests=[];mines=[];mineQ=[];
+  const free=(x,d,list)=>tanks.every(t=>Math.abs(t.x-x)>d)&&list.every(o=>Math.abs(o.x-x)>60);
+  const r=sr(),kinds=r<.38?[]:r<.56?['silver']:r<.74?['gold']:r<.86?['gold','silver']:r<.94?['gold','gold']:['silver','silver'];
+  for(const kind of kinds){
+    for(let a=0;a<30;a++){const x=Math.round(srnd(30,W-30));if(free(x,45,chests)){chests.push({kind,x,r:10,alive:true});break;}}
+  }
+  if(sr()<.10){
+    const n=srint(2,5),cx=srnd(W*.2,W*.8);
+    for(let k=0;k<n;k++){
+      const x=Math.round(cx+(k-(n-1)/2)*srnd(13,20));
+      if(x>20&&x<W-20&&tanks.every(t=>Math.abs(t.x-x)>30))mines.push({x,type:spick(MINE_TYPES),alive:true});
+    }
+  }
+}
+const chY=c=>surf(c.x)-7,mnY=m=>surf(m.x)-2;
+function fieldHit(p){
+  for(const c of chests)if(c.alive&&Math.hypot(p.x-c.x,p.y-chY(c))<c.r)return true;
+  for(const m of mines)if(m.alive&&Math.hypot(p.x-m.x,p.y-mnY(m))<7)return true;
+  return false;
+}
+function fieldBlast(x,y,r,owner){
+  for(const c of chests)if(c.alive&&Math.hypot(c.x-x,chY(c)-y)<r+10)openChest(c,owner);
+  for(const m of mines)if(m.alive&&Math.hypot(m.x-x,mnY(m)-y)<r+8){m.alive=false;mineQ.push({m,owner,t:.14+.07*mineQ.length});}
+}
+function openChest(c,owner){
+  c.alive=false;
+  const gold=c.kind==='gold',y=chY(c);
+  for(let i=0;i<22;i++)addPart({x:c.x,y,vx:rnd(-70,70),vy:-rnd(30,120),life:rnd(.5,1.1),max:1.1,g:200,s:rnd(1.5,3),col:gold?'#ffd43b':'#dee2e6',t:'f'});
+  if(!owner||!owner.alive&&false)return;
+  let msg;
+  if(chal||sr()>=.25){
+    const id=spick(gold?GOLD_ITEMS:SILV_ITEMS),w=WID[chal&&(id==='nuke'||id==='mega_nuke')?id:id];
+    owner.inv[id]=(owner.inv[id]||0)+(w.bundle||1);msg=wn(w);
+  }else{
+    const amt=gold?10000:4000;owner.money+=amt;owner.earn.bonus+=amt;msg=money(amt);
+  }
+  floatText(c.x,y-26,'🎁 '+msg,gold?'#ffd43b':'#e9ecef');
+  sndBoom(6);
+}
+function mineTick(dt){
+  for(let i=mineQ.length-1;i>=0;i--){
+    const q=mineQ[i];q.t-=dt;
+    if(q.t>0)continue;
+    mineQ.splice(i,1);boomMine(q.m,q.owner);
+  }
+}
+function boomMine(m,owner){
+  const x=m.x,y=mnY(m);floatText(x,y-20,T('fx_mine'),'#ff8787');
+  if(m.type==='missile')explode(x,y,32,55,owner,'#ff9f1c');
+  else if(m.type==='nuke')explode(x,y,55,90,owner,'#ff7b54');
+  else if(m.type==='napalm'){explode(x,y,10,12,owner,'#ff6b35');const w=WID.napalm;fires.push({x,y,r:w.r,ttl:w.ttl,dps:w.fdps,t:0,owner,w});}
+  else{
+    explode(x,y,14,22,owner,'#4cc9f0');
+    const s=m.type==='mirv'?{id:'c_mirv',n:5,s:34}:{id:'c_cluster',n:8,s:30},c=(s.n-1)/2;
+    for(let i=0;i<s.n;i++)projs.push({x,y:y-6,vx:(i-c)*s.s*1.3,vy:-100-srnd(0,50),w:WID[s.id],owner,t:0,hops:0,trail:[],grp:++grpN});
+  }
+}
+function drawFields(){
+  for(const c of chests){
+    if(!c.alive)continue;
+    const x=c.x,y=chY(c),gold=c.kind==='gold',c1=gold?'#ffd43b':'#e3e8ee',c2=gold?'#b8860b':'#7d8794';
+    const g=ctx.createLinearGradient(0,y-7,0,y+6);g.addColorStop(0,c1);g.addColorStop(1,c2);
+    ctx.fillStyle=g;ctx.strokeStyle='#3b2a0a';ctx.lineWidth=1.2;
+    rr(x-9,y-5,18,11,2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-9,y-5);ctx.quadraticCurveTo(x,y-14,x+9,y-5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#3b2a0a';ctx.fillRect(x-1.5,y-4,3,4);
+    const k=(Math.sin(time*3+x)+1)/2;if(k>.85){ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(x+3,y-9,2,2);}
+  }
+  for(const m of mines){
+    if(!m.alive)continue;
+    const x=m.x,y=mnY(m);
+    const on=(Math.floor(time*2)%2)===1;
+    const g=ctx.createRadialGradient(x,y-3,1,x,y-3,16);g.addColorStop(0,on?'rgba(255,70,70,.55)':'rgba(255,70,70,.22)');g.addColorStop(1,'rgba(255,70,70,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-3,16,0,6.283);ctx.fill();
+    ctx.fillStyle='#2b2f38';ctx.strokeStyle='#f3f3f3';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.ellipse(x,y,9,4.6,0,0,6.283);ctx.fill();ctx.stroke();
+    ctx.fillStyle=on?'#ff3b3b':'#8a1f1f';ctx.beginPath();ctx.arc(x,y-2.5,3,0,6.283);ctx.fill();ctx.stroke();
+  }
+}
+/* Liekinheitin: lyhyt viuhka, kaivaa maata */
+function flameFire(t,w){
+  const a=t.ang*Math.PI/180,tip=tankPos(t),R=w.len,HA=.44; // viuhka alkaa tornin keskeltä
+  for(const o of tanks){
+    if(!o.alive||o===t)continue;
+    const dx=o.x-tip.x,dy=(o.y-8)-tip.y,d=Math.hypot(dx,dy);
+    if(d>R+8)continue;
+    let da=Math.abs(Math.atan2(-dy,dx)-a);if(da>Math.PI)da=2*Math.PI-da;
+    if(da<=HA+.15)applyDamage(o,w.dmg*(1-.45*d/R),t);
+  }
+  for(let s=4;s<=R;s+=5)for(const off of [-HA*.6,0,HA*.6]){
+    const an=a+off,cx=tip.x+Math.cos(an)*s,cy=tip.y-Math.sin(an)*s;
+    crater(cx,cy,8+s*.1);
+    if(chests.length||mines.length)fieldBlast(cx,cy,6,t);
+  }
+  for(let i=0;i<70;i++){
+    const an=a+rnd(-HA,HA),sp=rnd(80,230);
+    addPart({x:tip.x,y:tip.y,vx:Math.cos(an)*sp,vy:-Math.sin(an)*sp,life:rnd(.25,.6),max:.6,s:rnd(2,4.5),col:pick(['#fff3b0','#ffd166','#ff9f1c','#ff6b35']),t:'f',drag:2});
+  }
+  shake=Math.max(shake,2);sndBoom(10);
+}
+/* Pomppusuoja */
+function bounceCheck(p){
+  for(const t of tanks){
+    if(!(t.bn>0)||!t.alive||(t===p.owner&&p.t<.6))continue;
+    const dx=p.x-t.x,dy=p.y-(t.y-8),d=Math.hypot(dx,dy);
+    if(d<16){
+      p.vx=-p.vx;p.vy=-p.vy;
+      const k=d>.1?19/d:0;p.x=t.x+dx*k;p.y=t.y-8+dy*k;
+      t.bn--;floatText(t.x,t.y-30,T('fx_bounce'),'#8ce99a');
+      for(let i=0;i<8;i++)addPart({x:p.x,y:p.y,vx:rnd(-40,40),vy:rnd(-40,40),life:.3,max:.3,s:2.4,col:'#8ce99a',t:'f'});
+      if(t.bn<=0){t.bnAge=null;floatText(t.x,t.y-40,T('fx_bounce_down'),'#8ce99a');}
+      return true;
+    }
+  }
+  return false;
+}
+/* Kuoleva maa */
+function crumble(){
+  const cx=srnd(40,W-40);
+  for(let k=-1;k<=1;k++){const x=clamp(cx+k*26,0,W-1);crater(x,surf(x)+2,22);}
+  spawnBlast(cx,surf(cx),20,'#a47148');shake=Math.max(shake,6);sndBoom(16);
+  floatText(cx,surf(cx)-30,T('fx_crumble'),'#ffd27a');
+}
+/* Yö: viholliset näkyvät vain lähellä tai ammuttuaan / osuman saatuaan */
+function fogHide(t){
+  if(wx!=='night'||!t.alive||phase==='finale'||phase==='menu'||phase==='shop')return false;
+  const c=tanks[cur];if(!c||t===c||sameTeam(c,t)||t.rev>0)return false;
+  return Math.hypot(t.x-c.x,t.y-c.y)>150;
+}
+function drawNight(){
+  const c=tanks[cur];if(!c||phase==='menu'||phase==='shop')return;
+  const g=ctx.createRadialGradient(c.x,c.y-8,50,c.x,c.y-8,240);
+  g.addColorStop(0,'rgba(4,6,24,0)');g.addColorStop(.6,'rgba(4,6,24,.5)');g.addColorStop(1,'rgba(4,6,24,.74)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
 
 /* ====== Ase- ja käyttöliittymä ====== */
 const ov=$('ov'),elAng=$('ang'),elPow=$('pow'),elFire=$('fire');
@@ -2202,7 +2681,7 @@ function syncUI(){
   $('powV').innerHTML=Math.round(t.pow)+(cap<100?'<small>'+T('powmax',cap)+'</small>':'');
   const cnt=w.inf?'∞':'×'+(t.inv[w.id]||0);
   $('wName').innerHTML='<span style="color:'+w.col+'">'+esc(wn(w))+'</span> '+cnt+'<small>'+esc(wd(w))+'</small>';
-  const use=w.k==='shield'||w.k==='repair'||w.k==='magnet';
+  const use=w.k==='shield'||w.k==='repair'||w.k==='magnet'||w.k==='bounce';
   elFire.textContent=use?T('b_use'):T('b_fire');
   for(const id of ['ang','pow','aDn','aUp','pDn','pUp','wPrev','wNext','fire'])$(id).disabled=!h;
 }
@@ -2221,15 +2700,18 @@ function useItem(t){
   const w=WID[t.sel];
   if(w.k==='shield'){t.shield=Math.max(t.shield,w.amt);t.shAge=0;floatText(t.x,t.y-28,T('fx_shield_on'),'#7fe3f0');}
   else if(w.k==='magnet'){t.mag=1;t.magAge=0;floatText(t.x,t.y-28,T('fx_magnet_on'),'#e599f7');}
+  else if(w.k==='bounce'){t.bn=2;t.bnAge=0;floatText(t.x,t.y-28,T('fx_bounce_on'),'#8ce99a');}
   else if(w.k==='repair'){t.hp=Math.min(100,t.hp+w.amt);floatText(t.x,t.y-28,'+'+w.amt,'#58d68d');}
   t.inv[w.id]--;t.sel='baby';
 }
 function doFire(t){
   const w=WID[t.sel];
-  if(w.k==='shield'||w.k==='repair'||w.k==='magnet'){useItem(t);lastUI='';syncUI();return;}
+  if(w.k==='shield'||w.k==='repair'||w.k==='magnet'||w.k==='bounce'){useItem(t);lastUI='';syncUI();return;}
   if(!w.inf){t.inv[w.id]--;if(t.inv[w.id]<=0)t.sel='baby';}
   t.pow=Math.min(t.pow,maxPow(t));
   t.last={ang:Math.round(t.ang),pow:Math.round(t.pow)};
+  t.rev=1;if(chal&&chal.def.ammo)t.left--;
+  if(w.k==='flame'){flameFire(t,w);phase='fly';settle=0;lastUI='';syncUI();return;}
   const tip=barrelTip(t),a=t.ang*Math.PI/180,v=w.mv==='laser'?900:w.mv==='drone'?DRONE_V:t.pow*VM;
   camF={x:tip.x,y:tip.y};aimDrag=null;
   projs.push({x:tip.x,y:tip.y,sx:tip.x,sy:tip.y,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,w,owner:t,t:0,hops:w.hops||0,trail:[],main:true,grp:++grpN});
@@ -2319,19 +2801,21 @@ function slotCount(){return isDesktop()?8:4;}
 function fitWorld(){
   const r=$('stage').getBoundingClientRect(),asp=r.width/Math.max(1,r.height);
   let h=450,w;
-  if(NET.active&&NET.W){w=NET.W;h=NET.H;}
+  if(chal)w=800;
+  else if(NET.active&&NET.W){w=NET.W;h=NET.H;}
   else if(isDesktop()){h=clamp(Math.round(r.height/1.15),450,760);w=clamp(Math.round(h*asp),480,1500);}
   else w=clamp(Math.round(450*asp),480,960);
   if(w!==W||h!==H||!bgCv){W=w;H=h;ground=new Float32Array(W);mask=new Uint8Array(W*H);bgCv=null;tCv=null;cv.width=W*S;cv.height=H*S;cam.x=W/2;cam.y=H/2;}
 }
 function startRound(){
   prevCur=-1;idleTurns=0;uncap=false;turnNo=0;seedSim(mixSeed(matchSeed,round,0));
-  fitWorld();genTerrain();th=spick(THEMES);buildSky();
+  fitWorld();genTerrain();th=spick(THEMES);if(chal)chalWorld();buildSky();
   projs=[];rolls=[];burrows=[];fires=[];blasts=[];parts=[];texts=[];trails=[];pending=[];shake=0;ai=null;
   for(const t of tanks){
-    t.shield=0;t.shAge=null;t.mag=0;t.magAge=null;
+    t.shield=0;t.shAge=null;t.mag=0;t.magAge=null;t.bn=0;t.bnAge=null;t.rev=0;
     t.alive=true;t.hp=100;t.dHp=100;t.fall=0;t.vy=0;t.mem=null;t.lastAim=null;t.acc=0;t.sel='baby';t.last=null;t.lastImp=null;t.say=null;t.dying=0;t.air=null;t.rot=0;t.smoulder=0;t.earn={dmg:0,kills:0,nk:0,bonus:0};}
-  layoutTanks();commitTerrain();
+  if(chal)chalApplyTanks();
+  layoutTanks();if(chal)chalPlace();fieldsRoll();commitTerrain();
   for(const t of tanks)t.y=ground[clamp(Math.round(t.x),0,W-1)];
   camF=null;cam.z=1;cam.x=W/2;cam.y=H/2;aimDrag=null;
   setWeather();
@@ -2347,6 +2831,8 @@ function ageDefences(t){
     else if(t.shAge>=4){if(t.shield>0)floatText(t.x,t.y-28,T('fx_shield_down'),'#7fe3f0');t.shield=0;t.shAge=null;}
   }
   if(t.shield<=0)t.shAge=null;
+  if(t.rev>0)t.rev--;
+  if(t.bnAge!=null){t.bnAge++;if(t.bnAge>=4||t.bn<=0){if(t.bn>0)floatText(t.x,t.y-40,T('fx_bounce_down'),'#8ce99a');t.bn=0;t.bnAge=null;}}
   if(t.magAge!=null){
     t.magAge++;
     if(t.magAge>=3){if(t.mag>0)floatText(t.x,t.y-34,T('fx_magnet_down'),'#e599f7');t.mag=0;t.magAge=null;}
@@ -2363,6 +2849,10 @@ function beginTurn(){
   syncUI();
 }
 function endTurn(){
+  if(chal){
+    if(chal.def.crumble&&!chal.cr&&!chal.done){chal.cr=1;crumble();phase='fly';settle=0;return;}
+    chal.cr=0;if(!chalTurn())nextTurn();return;
+  }
   const alive=tanks.filter(t=>t.alive);
   if(teamMode?new Set(alive.map(t=>t.team)).size<=1:alive.length<=1){roundEnd(alive[0]||null);return;}
   idleTurns++; // pattitilanne: ei osumia yhteenkään tankkiin
@@ -2372,7 +2862,7 @@ function endTurn(){
   nextTurn();
 }
 function nextTurn(){
-  do{cur=(cur+1)%tanks.length;}while(!tanks[cur].alive);
+  do{cur=(cur+1)%tanks.length;}while(!tanks[cur].alive||(chal&&chal.def.ammo&&tanks[cur].left<=0));
   turnNo++;seedSim(mixSeed(matchSeed,round,turnNo));
   wind=Math.round(clamp(wind+srnd(-12,12)*wxWindK(),-wxWindMax(),wxWindMax()));
   beginTurn();
@@ -2467,14 +2957,16 @@ const SHOP_CATS=[
  {id:'bombs',k:'cat_bombs',ids:['missile','baby_nuke','nuke','mega_nuke','bunker']},
  {id:'paths',k:'cat_paths',ids:['laser','glider','drone']},
  {id:'split',k:'cat_split',ids:['cluster','mirv','funky','deaths_head']},
- {id:'special',k:'cat_special',ids:['leap','baby_roller','roller','heavy_roller','napalm','hot_napalm','digger','dirt']},
- {id:'shields',k:'cat_shields',ids:['shield','heavy_shield','magnet']},
+ {id:'special',k:'cat_special',ids:['flame','leap','baby_roller','roller','heavy_roller','napalm','hot_napalm','digger','dirt']},
+ {id:'shields',k:'cat_shields',ids:['shield','heavy_shield','bounce','magnet']},
  {id:'gear',k:'cat_gear',ids:['repair','parachute','tracer']}
 ];
 let shopTab='bombs';
 function statLine(w){
   if(w.k==='shield')return T('st_shield',w.amt);
   if(w.k==='magnet')return T('st_magnet');
+  if(w.k==='bounce')return T('st_bounce');
+  if(w.k==='flame')return T('st_flame',w.len,w.dmg);
   if(w.k==='repair')return T('st_repair',w.amt);
   if(w.k==='chute')return T('st_chute');
   if(w.k==='tracer')return T('st_tracer');
@@ -2488,7 +2980,7 @@ function statLine(w){
   return T('st_std',w.r,w.dmg);
 }
 /* Hot seat: laite kiertää ihmispelaajalta toiselle, suojaruutu piilottaa edellisen valinnat */
-function hotSeat(){return !NET.active&&cfg.hot!==0&&tanks.filter(t=>t.lvl===0).length>=2;}
+function hotSeat(){return !chal&&!NET.active&&cfg.hot!==0&&tanks.filter(t=>t.lvl===0).length>=2;}
 function coverCard(t,kind,go){
   showOv('<div class="card cover"><h2>'+T('hs_title')+'</h2><div class="hsname" style="color:'+t.col+'">'+'<i class="hsdot" style="background:'+t.col+'"></i><span>'+esc(t.name)+'</span></div>'+
     (t.team>=0?'<p>'+teamName(t.team)+'</p>':'')+'<p>'+T(kind==='shop'?'hs_shop':'hs_turn')+'</p><button class="go" id="hsok">'+T('hs_ready')+'</button></div>');
@@ -2557,6 +3049,8 @@ function readSetupForm(){
   cfg.rounds=+$('rds').value;cfg.walls=+$('wl').value;cfg.weather=+$('wxs').value;cfg.hot=+$('hot').value;
 }
 function showSetup(){
+  chests=[];mines=[];mineQ=[];
+  if(chal){chalReset();backdrop();}
   $('app').classList.remove('fin');
   phase='menu';paused=false;
   const n=slotsNow();
@@ -2577,10 +3071,10 @@ function showSetup(){
     [3,5,10,15].map(k=>opt(k,cfg.rounds,k)).join('')+'</select></div>'+
     '<div class="slot"><i style="background:var(--accent)"></i><span>'+T('slot_hot')+'</span><select id="hot">'+opt(1,cfg.hot===0?0:1,T('on'))+opt(0,cfg.hot===0?0:1,T('off'))+'</select></div>'+
     '<div class="slot"><i style="background:var(--accent)"></i><span>'+T('slot_weather')+'</span><select id="wxs">'+
-    opt(0,cfg.weather|0,T('wx0'))+opt(1,cfg.weather|0,'☀ '+T('wx1'))+opt(2,cfg.weather|0,'⛈ '+T('wx2'))+opt(3,cfg.weather|0,'❄ '+T('wx3'))+'</select></div>'+
+    opt(0,cfg.weather|0,T('wx0'))+opt(1,cfg.weather|0,'☀ '+T('wx1'))+opt(2,cfg.weather|0,'⛈ '+T('wx2'))+opt(3,cfg.weather|0,'❄ '+T('wx3'))+opt(4,cfg.weather|0,'☾ '+T('wx4'))+'</select></div>'+
     '<div class="slot"><i style="background:var(--accent)"></i><span>'+T('slot_walls')+'</span><select id="wl">'+
     opt(0,cfg.walls,T('wall0'))+opt(1,cfg.walls,T('wall1'))+opt(2,cfg.walls,T('wall2'))+'</select></div>'+
-    '<p id="err" style="color:var(--danger);margin:6px 0 0"></p><button class="go" id="start">'+T('b_start')+'</button><button class="go alt" id="guide">'+T('b_guide')+'</button><button class="go alt" id="netb">'+T('net_btn')+'</button>';
+    '<p id="err" style="color:var(--danger);margin:6px 0 0"></p><button class="go" id="start">'+T('b_start')+'</button><button class="go alt" id="chb">'+T('ch_btn')+'</button><button class="go alt" id="guide">'+T('b_guide')+'</button><button class="go alt" id="netb">'+T('net_btn')+'</button>';
   const sv=readSave();
   if(sv)h+='<button class="go alt" id="resume">'+T('b_resume',sv.round,sv.maxRounds)+'</button>';
   h+='</div>';
@@ -2599,6 +3093,7 @@ function showSetup(){
   };
   $('netb').onclick=()=>{readSetupForm();saveCfg();netMenu();};
   $('guide').onclick=()=>{readSetupForm();showTutorial(0,showSetup);};
+  $('chb').onclick=()=>{audio();readSetupForm();saveCfg();chalIntro();};
   if(sv)$('resume').onclick=()=>{audio();resumeGame(sv);};
 }
 /* Aloitusopas */
@@ -2630,6 +3125,7 @@ function showPause(){
   $('nw').onclick=()=>{paused=false;showSetup();};
 }
 function startGame(){
+  chalReset();
   tanks=[];
   const n=slotsNow(),N=cfg.mode;
   let act=[];for(let i=0;i<n;i++){const v=sGet(i);if(v>=0)act.push({v,i,team:N?Math.floor(i/N):-1});}
