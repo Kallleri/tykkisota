@@ -248,6 +248,7 @@ function audio(){
 }
 function sndBoom(size){
   if(muted||!AC)return;
+  if(pix){pixSound('boom',size);return;}
   try{
     const t=AC.currentTime,dur=0.35+size*0.012,src=AC.createBufferSource();src.buffer=noiseBuf;
     const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900+size*10,t);f.frequency.exponentialRampToValueAtTime(60,t+dur);
@@ -257,6 +258,7 @@ function sndBoom(size){
 }
 function sndShot(){
   if(muted||!AC)return;
+  if(pix){pixSound('shot',0);return;}
   try{
     const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
     o.type='sawtooth';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(60,t+0.25);
@@ -436,7 +438,7 @@ I18N.fi={
  net_host_left:"Isäntä poistui tai yhteys katkesi.",net_code_is:"Huoneen koodi:",net_players:"Laitteet {0}/{1}",net_you:"sinä",net_host_tag:"isäntä",net_ready:"VALMIS",net_notready:"PERUUTA VALMIUS",net_start:"ALOITA",net_need2:"Tarvitaan vähintään kaksi laitetta.",net_wait_ready:"Odotetaan, että kaikki ovat valmiita.",net_wait_host:"Isäntä aloittaa pelin.",net_leave:"POISTU",
  net_stub:"Yhteys toimii: {0} laitetta yhdistetty. Varsinainen moninpeli (pelin synkronointi) tulee seuraavassa vaiheessa.",
  net_ai:"Tekoälyjä",net_lvl:"Tekoälyn taso",net_toomany:"Liian monta laitetta (puhelimilla enintään 4).",net_waiting:"Odotetaan muita pelaajia…",net_ai_took:"Tekoäly ottaa vuoron",net_pause_note:"Peli jatkuu muille. Poistuessasi tankkisi siirtyy tekoälylle.",
-ch_btn:"📅 PÄIVÄN HAASTE",ch_title:"Päivän haaste",ch_start:"ALOITA",ch_back:"TAKAISIN",ch_you:"Sinä",ch_limit:"Aikaraja: {0} kierrosta",ch_best:"Päivän paras",ch_streak:"Voittoputki (päivää)",ch_wins:"Voitettuja haasteita",ch_round:"Kierros {0}/{1}",ch_win:"VOITTO!",ch_lose:"HÄVIÖ",ch_time:"AIKA LOPPUI",ch_score:"Pisteet",ch_dmg:"Tehty vahinko",ch_rounds:"Kierroksia",ch_new_best:"uusi ennätys",ch_share:"JAA TULOS",ch_copied:"KOPIOITU",ch_retry:"YRITÄ UUDELLEEN",ch_menu:"VALIKKO",ch_share_text:"Tykistösota – päivän haaste {0}\n{1}: {2} · {3} pistettä · {4} kierrosta\n{5}",chn_horde:"Pienten armeija",chd_horde:"Neljä pientä tankkia yhtä jättiläistä vastaan. Voimaasi ei rajoita kestävyys, mutta yksikin osuma on pienelle tankille kohtalokas. Tuhoa jättiläinen ennen kuin aika loppuu.",chn_moon:"Kuun painovoima",chd_moon:"Painovoima on alle puolet normaalista: ammukset lentävät korkealle ja kauas, joten voimaa pitää säätää hillitysti. Tuhoa vastustajat.",chn_bit8:"8-bittinen sota",chd_bit8:"Kenttä pelataan retropikseleillä ja rajatulla värivalikoimalla. Pelisäännöt ovat tavalliset: tuhoa kaikki vastustajat.",chn_kollaa:"Kollaa kestää",chd_kollaa:"Talvisodan hengessä yksi vahva tankkisi puolustaa lumista rintamaa viittä pientä vihollista vastaan. Tuhoa kaikki ennen kuin aika loppuu.",chn_naval:"Meritaistelu",chd_naval:"Laivat kaksintaistelevat merellä saarten yli. Meri ei kuoppaudu. Upota vastustajan laivat.",chn_flag:"Lipun ryöstö",chd_flag:"Tuhoa vihollisen lippu kentän reunalla ennen kuin he tuhoavat omasi. Voit voittaa myös tuhoamalla kaikki vihollisen tankit.",chn_core:"Yhteinen kohde",chd_core:"Kentän keskellä leijuu yhteinen kohde. Se joukkue voittaa, joka tekee kohteelle enemmän vahinkoa, kun kohde tuhoutuu tai aika loppuu. Tankkien tuhoaminen voittaa heti.",chn_pinball:"Flipperi",chd_pinball:"Ilmassa leijuvat kimmokekuutiot kimmottavat ammukset. Jokainen kimmoke lisää vahinkoa 50 %, enintään nelinkertaiseksi. Tuhoa vastustajat.",wn_flame:"Liekinheitin",wd_flame:"Lyhyt viuhkamainen liekki. Kaivaa maata ja polttaa lähellä olevat.",wn_bounce:"Pomppusuoja",wd_bounce:"Kimmottaa osuman takaisin. Kestää kaksi osumaa.",st_flame:"Viuhka · pituus {0} · vahinko {1}",st_bounce:"Kaksi osumaa · kimmottaa takaisin",fx_bounce:"Kimmoke!",fx_bounce_on:"Pomppusuoja päällä",fx_bounce_down:"Pomppusuoja pois",fx_mine:"Miina!",fx_crumble:"Maa sortuu!",wx4:"Yö (näkyvyys rajattu)",chn_crumble:"Kuoleva maa",chd_crumble:"Joka vuoron jälkeen maa sortuu jostain kohtaa. Pysy pinnalla ja tuhoa vastustajat.",chn_gale:"Tuuliajo",chd_gale:"Voimakas tuuli vaihtuu joka vuorolla. Lue tuuli tarkasti ja tuhoa vastustajat.",chn_ammo:"Yksi ammus",chd_ammo:"Jokaisella tankilla on vain 6 laukausta koko kentässä. Jokaisen pitää osua.",chn_dark:"Pimeä yö",chd_dark:"Viholliset näkyvät vain lähellä tai heti ammuttuaan tai osuman saatuaan. Tuhoa heidät pimeässä.",pause_title:"Tauko",b_continue:"JATKA",b_newgame:"UUSI PELI",
+ch_btn:"📅 PÄIVÄN HAASTE",ch_title:"Päivän haaste",ch_start:"ALOITA",ch_back:"TAKAISIN",ch_you:"Sinä",ch_limit:"Aikaraja: {0} kierrosta",ch_best:"Päivän paras",ch_streak:"Voittoputki (päivää)",ch_wins:"Voitettuja haasteita",ch_round:"Kierros {0}/{1}",ch_win:"VOITTO!",ch_lose:"HÄVIÖ",ch_time:"AIKA LOPPUI",ch_score:"Pisteet",ch_dmg:"Tehty vahinko",ch_rounds:"Kierroksia",ch_new_best:"uusi ennätys",ch_share:"JAA TULOS",ch_copied:"KOPIOITU",ch_retry:"YRITÄ UUDELLEEN",ch_menu:"VALIKKO",ch_share_text:"Tykistösota – päivän haaste {0}\n{1}: {2} · {3} pistettä · {4} kierrosta\n{5}",chn_horde:"Pienten armeija",chd_horde:"Neljä pientä tankkia yhtä jättiläistä vastaan. Voimaasi ei rajoita kestävyys, mutta yksikin osuma on pienelle tankille kohtalokas. Tuhoa jättiläinen ennen kuin aika loppuu.",chn_moon:"Kuun painovoima",chd_moon:"Painovoima on alle puolet normaalista: ammukset lentävät korkealle ja kauas, joten voimaa pitää säätää hillitysti. Tuhoa vastustajat.",chn_bit8:"8-bittinen sota",chd_bit8:"Kenttä pelataan retropikseleillä ja rajatulla värivalikoimalla. Pelisäännöt ovat tavalliset: tuhoa kaikki vastustajat.",chn_kollaa:"Kollaa kestää",chd_kollaa:"Talvisodan hengessä yksi vahva tankkisi puolustaa lumista rintamaa viittä pientä vihollista vastaan. Tuhoa kaikki ennen kuin aika loppuu.",chn_naval:"Meritaistelu",chd_naval:"Laivat kaksintaistelevat merellä saarten yli. Meri ei kuoppaudu. Upota vastustajan laivat.",chn_flag:"Lipun ryöstö",chd_flag:"Tuhoa vihollisen lippu kentän reunalla ennen kuin he tuhoavat omasi. Voit voittaa myös tuhoamalla kaikki vihollisen tankit.",chn_core:"Yhteinen kohde",chd_core:"Kentän keskellä leijuu yhteinen kohde. Se joukkue voittaa, joka tekee kohteelle enemmän vahinkoa, kun kohde tuhoutuu tai aika loppuu. Tankkien tuhoaminen voittaa heti.",chn_pinball:"Flipperi",chd_pinball:"Ilmassa leijuvat kimmokekuutiot kimmottavat ammukset. Jokainen kimmoke lisää vahinkoa 50 %, enintään nelinkertaiseksi. Tuhoa vastustajat.",wn_flame:"Liekinheitin",wd_flame:"Lyhyt viuhkamainen liekki. Kaivaa maata ja polttaa lähellä olevat.",wn_bounce:"Pomppusuoja",wd_bounce:"Kimmottaa osuman takaisin. Kestää kaksi osumaa.",st_flame:"Viuhka · pituus {0} · vahinko {1}",st_bounce:"Kaksi osumaa · kimmottaa takaisin",fx_bounce:"Kimmoke!",fx_bounce_on:"Pomppusuoja päällä",fx_bounce_down:"Pomppusuoja pois",fx_mine:"Miina!",fx_crumble:"Maa sortuu!",wx4:"Yö (näkyvyys rajattu)",chn_crumble:"Kuoleva maa",chd_crumble:"Joka vuoron jälkeen maa sortuu jostain kohtaa. Pysy pinnalla ja tuhoa vastustajat.",chn_gale:"Tuuliajo",chd_gale:"Voimakas tuuli vaihtuu joka vuorolla. Lue tuuli tarkasti ja tuhoa vastustajat.",chn_ammo:"Yksi ammus",chd_ammo:"Jokaisella tankilla on vain 6 laukausta koko kentässä. Jokaisen pitää osua.",chn_dark:"Pimeä yö",chd_dark:"Viholliset näkyvät vain lähellä tai heti ammuttuaan tai osuman saatuaan. Tuhoa heidät pimeässä.",ch_pig:"Possu",ch_invaders:"Hyökkääjät",chn_pong:"Pingis",chd_pong:"Retropikseleitä. Kaksi liikkuvaa mailaa kimmottaa ammukset, ja kentän reunat kimmottavat myös. Osu vastustajaan mailojen yli tai kautta.",chn_birds:"Linnunheitto",chd_birds:"Sinulla on vain 5 laukausta. Vihollisten tankit ovat passiivisia mutta piilossa torneissa. Pudota tornit ja tuhoa kaikki ennen kuin ammukset loppuvat.",chn_invade:"Avaruushyökkäys",chd_invade:"Hyökkääjien rivistö marssii sivuttain ja laskeutuu askel kerrallaan, ja se pudottaa pommeja. Pysäytä heidät ennen punaista viivaa. Laser lentää suoraan, ja ryhmäpommit osuvat useaan.",ch_setup:"Kokoonpano: {0} vastaan {1} (ohjaat kaikkia omia tankkejasi)",ch_setup_inv:"Kokoonpano: yksin hyökkääjiä vastaan",pause_title:"Tauko",b_continue:"JATKA",b_newgame:"UUSI PELI",
  re_win:"Kierros {0}/{1}: {2} voitti",re_tie:"Kierros {0}/{1}: tasapeli",
  re_info:"Jokainen saa {0} palkkion, jäljessä olevat lisää (enintään {1}) ja voittaja {2}. Jokaisesta tuhotusta vihollisesta saa {3} ja vahingosta rahaa.",
  b_podium:"PALKINTOKOROKKEELLE",b_shop_next:"KAUPPA JA SEURAAVA KIERROS",
@@ -530,7 +532,7 @@ I18N.sv={
  net_host_left:"Värden lämnade eller anslutningen bröts.",net_code_is:"Rummets kod:",net_players:"Enheter {0}/{1}",net_you:"du",net_host_tag:"värd",net_ready:"REDO",net_notready:"AVBRYT REDO",net_start:"STARTA",net_need2:"Minst två enheter behövs.",net_wait_ready:"Väntar på att alla ska vara redo.",net_wait_host:"Värden startar spelet.",net_leave:"LÄMNA",
  net_stub:"Anslutningen fungerar: {0} enheter anslutna. Själva multiplayer-spelet (synkronisering) kommer i nästa steg.",
  net_ai:"AI-spelare",net_lvl:"AI-nivå",net_toomany:"För många enheter (högst 4 med mobiler).",net_waiting:"Väntar på de andra spelarna…",net_ai_took:"AI tar över",net_pause_note:"Spelet fortsätter för de andra. Om du lämnar tar AI över din tank.",
-ch_btn:"📅 DAGENS UTMANING",ch_title:"Dagens utmaning",ch_start:"STARTA",ch_back:"TILLBAKA",ch_you:"Du",ch_limit:"Tidsgräns: {0} rundor",ch_best:"Dagens bästa",ch_streak:"Segerserie (dagar)",ch_wins:"Vunna utmaningar",ch_round:"Runda {0}/{1}",ch_win:"SEGER!",ch_lose:"FÖRLUST",ch_time:"TIDEN UT",ch_score:"Poäng",ch_dmg:"Gjord skada",ch_rounds:"Rundor",ch_new_best:"nytt rekord",ch_share:"DELA RESULTAT",ch_copied:"KOPIERAT",ch_retry:"FÖRSÖK IGEN",ch_menu:"MENY",ch_share_text:"Artillerikriget – dagens utmaning {0}\n{1}: {2} · {3} poäng · {4} rundor\n{5}",chn_horde:"De smås armé",chd_horde:"Fyra små stridsvagnar mot en jätte. Din kraft begränsas inte av hållfastheten, men en enda träff förstör en liten vagn. Förstör jätten innan tiden tar slut.",chn_moon:"Månens gravitation",chd_moon:"Gravitationen är under hälften av den vanliga: skotten flyger högt och långt, så justera kraften försiktigt. Förstör motståndarna.",chn_bit8:"8-bitarskrig",chd_bit8:"Banan spelas med retropixlar och begränsade färger. Reglerna är de vanliga: förstör alla motståndare.",chn_kollaa:"Kollaa håller",chd_kollaa:"I vinterkrigets anda försvarar din starka stridsvagn en snöig front mot fem små fiender. Förstör alla innan tiden tar slut.",chn_naval:"Sjöslag",chd_naval:"Fartyg duellerar till havs över öarna. Havet får inga kratrar. Sänk motståndarens fartyg.",chn_flag:"Erövra flaggan",chd_flag:"Förstör fiendens flagga vid banans kant innan de förstör din. Du kan också vinna genom att förstöra alla fiendens vagnar.",chn_core:"Gemensamt mål",chd_core:"Mitt på banan svävar ett gemensamt mål. Laget som gör mest skada på det vinner när det förstörs eller tiden tar slut. Förstörs alla fiendens vagnar vinner du direkt.",chn_pinball:"Flipper",chd_pinball:"Svävande studsblock studsar skotten. Varje studs ökar skadan med 50 %, högst fyrdubbel. Förstör motståndarna.",wn_flame:"Eldkastare",wd_flame:"Kort, solfjäderformad eld. Gräver i marken och bränner det som är nära.",wn_bounce:"Studsskydd",wd_bounce:"Studsar tillbaka träffen. Tål två träffar.",st_flame:"Solfjäder · längd {0} · skada {1}",st_bounce:"Två träffar · studsar tillbaka",fx_bounce:"Studs!",fx_bounce_on:"Studsskydd på",fx_bounce_down:"Studsskydd borta",fx_mine:"Mina!",fx_crumble:"Marken rasar!",wx4:"Natt (begränsad sikt)",chn_crumble:"Döende mark",chd_crumble:"Efter varje tur rasar marken någonstans. Håll dig uppe och förstör motståndarna.",chn_gale:"Stormvind",chd_gale:"Kraftig vind som byter varje tur. Läs vinden noga och förstör motståndarna.",chn_ammo:"Ett skott",chd_ammo:"Varje stridsvagn har bara 6 skott på hela banan. Varje skott måste träffa.",chn_dark:"Mörk natt",chd_dark:"Fienderna syns bara nära, direkt efter att ha skjutit eller blivit träffade. Förstör dem i mörkret.",pause_title:"Paus",b_continue:"FORTSÄTT",b_newgame:"NYTT SPEL",
+ch_btn:"📅 DAGENS UTMANING",ch_title:"Dagens utmaning",ch_start:"STARTA",ch_back:"TILLBAKA",ch_you:"Du",ch_limit:"Tidsgräns: {0} rundor",ch_best:"Dagens bästa",ch_streak:"Segerserie (dagar)",ch_wins:"Vunna utmaningar",ch_round:"Runda {0}/{1}",ch_win:"SEGER!",ch_lose:"FÖRLUST",ch_time:"TIDEN UT",ch_score:"Poäng",ch_dmg:"Gjord skada",ch_rounds:"Rundor",ch_new_best:"nytt rekord",ch_share:"DELA RESULTAT",ch_copied:"KOPIERAT",ch_retry:"FÖRSÖK IGEN",ch_menu:"MENY",ch_share_text:"Artillerikriget – dagens utmaning {0}\n{1}: {2} · {3} poäng · {4} rundor\n{5}",chn_horde:"De smås armé",chd_horde:"Fyra små stridsvagnar mot en jätte. Din kraft begränsas inte av hållfastheten, men en enda träff förstör en liten vagn. Förstör jätten innan tiden tar slut.",chn_moon:"Månens gravitation",chd_moon:"Gravitationen är under hälften av den vanliga: skotten flyger högt och långt, så justera kraften försiktigt. Förstör motståndarna.",chn_bit8:"8-bitarskrig",chd_bit8:"Banan spelas med retropixlar och begränsade färger. Reglerna är de vanliga: förstör alla motståndare.",chn_kollaa:"Kollaa håller",chd_kollaa:"I vinterkrigets anda försvarar din starka stridsvagn en snöig front mot fem små fiender. Förstör alla innan tiden tar slut.",chn_naval:"Sjöslag",chd_naval:"Fartyg duellerar till havs över öarna. Havet får inga kratrar. Sänk motståndarens fartyg.",chn_flag:"Erövra flaggan",chd_flag:"Förstör fiendens flagga vid banans kant innan de förstör din. Du kan också vinna genom att förstöra alla fiendens vagnar.",chn_core:"Gemensamt mål",chd_core:"Mitt på banan svävar ett gemensamt mål. Laget som gör mest skada på det vinner när det förstörs eller tiden tar slut. Förstörs alla fiendens vagnar vinner du direkt.",chn_pinball:"Flipper",chd_pinball:"Svävande studsblock studsar skotten. Varje studs ökar skadan med 50 %, högst fyrdubbel. Förstör motståndarna.",wn_flame:"Eldkastare",wd_flame:"Kort, solfjäderformad eld. Gräver i marken och bränner det som är nära.",wn_bounce:"Studsskydd",wd_bounce:"Studsar tillbaka träffen. Tål två träffar.",st_flame:"Solfjäder · längd {0} · skada {1}",st_bounce:"Två träffar · studsar tillbaka",fx_bounce:"Studs!",fx_bounce_on:"Studsskydd på",fx_bounce_down:"Studsskydd borta",fx_mine:"Mina!",fx_crumble:"Marken rasar!",wx4:"Natt (begränsad sikt)",chn_crumble:"Döende mark",chd_crumble:"Efter varje tur rasar marken någonstans. Håll dig uppe och förstör motståndarna.",chn_gale:"Stormvind",chd_gale:"Kraftig vind som byter varje tur. Läs vinden noga och förstör motståndarna.",chn_ammo:"Ett skott",chd_ammo:"Varje stridsvagn har bara 6 skott på hela banan. Varje skott måste träffa.",chn_dark:"Mörk natt",chd_dark:"Fienderna syns bara nära, direkt efter att ha skjutit eller blivit träffade. Förstör dem i mörkret.",ch_pig:"Gris",ch_invaders:"Inkräktarna",chn_pong:"Pingis",chd_pong:"Retropixlar. Två rörliga rack studsar skotten och banans kanter studsar också. Träffa motståndaren över eller via racken.",chn_birds:"Fågelkastning",chd_birds:"Du har bara 5 skott. Fiendens vagnar är passiva men gömda i torn. Fäll tornen och förstör alla innan skotten tar slut.",chn_invade:"Rymdinvasion",chd_invade:"En rad inkräktare marscherar i sidled och sänker sig steg för steg och släpper bomber. Stoppa dem före den röda linjen. Lasern flyger rakt och klusterbomber träffar flera.",ch_setup:"Uppställning: {0} mot {1} (du styr alla dina stridsvagnar)",ch_setup_inv:"Uppställning: ensam mot inkräktarna",pause_title:"Paus",b_continue:"FORTSÄTT",b_newgame:"NYTT SPEL",
  re_win:"Runda {0}/{1}: {2} vann",re_tie:"Runda {0}/{1}: oavgjort",
  re_info:"Alla får {0} i belöning, de som ligger efter får mer (högst {1}) och vinnaren {2}. För varje förstörd fiende får du {3}, och pengar för skada.",
  b_podium:"TILL PRISPALLEN",b_shop_next:"BUTIK OCH NÄSTA RUNDA",
@@ -624,7 +626,7 @@ I18N.en={
  net_host_left:"The host left or the connection dropped.",net_code_is:"Room code:",net_players:"Devices {0}/{1}",net_you:"you",net_host_tag:"host",net_ready:"READY",net_notready:"NOT READY",net_start:"START",net_need2:"At least two devices are needed.",net_wait_ready:"Waiting for everyone to be ready.",net_wait_host:"The host starts the game.",net_leave:"LEAVE",
  net_stub:"Connection works: {0} devices connected. The actual multiplayer game (synchronisation) comes in the next step.",
  net_ai:"AI players",net_lvl:"AI level",net_toomany:"Too many devices (phones: max 4).",net_waiting:"Waiting for the other players…",net_ai_took:"AI takes over",net_pause_note:"The game goes on for the others. If you leave, an AI takes over your tank.",
-ch_btn:"📅 DAILY CHALLENGE",ch_title:"Daily challenge",ch_start:"START",ch_back:"BACK",ch_you:"You",ch_limit:"Time limit: {0} rounds",ch_best:"Today's best",ch_streak:"Win streak (days)",ch_wins:"Challenges won",ch_round:"Round {0}/{1}",ch_win:"VICTORY!",ch_lose:"DEFEAT",ch_time:"TIME'S UP",ch_score:"Score",ch_dmg:"Damage dealt",ch_rounds:"Rounds",ch_new_best:"new best",ch_share:"SHARE RESULT",ch_copied:"COPIED",ch_retry:"TRY AGAIN",ch_menu:"MENU",ch_share_text:"Artillery War – daily challenge {0}\n{1}: {2} · {3} points · {4} rounds\n{5}",chn_horde:"Army of the Small",chd_horde:"Four small tanks against one giant. Your power isn't limited by durability, but one hit is fatal to a small tank. Destroy the giant before time runs out.",chn_moon:"Moon Gravity",chd_moon:"Gravity is less than half of normal: shots fly high and far, so adjust power carefully. Destroy your opponents.",chn_bit8:"8-bit War",chd_bit8:"This level is played in retro pixels with a limited palette. Normal rules: destroy all opponents.",chn_kollaa:"Hold the Line",chd_kollaa:"In the spirit of the Winter War, your one strong tank defends a snowy front against five small enemies. Destroy them all before time runs out.",chn_naval:"Naval Battle",chd_naval:"Ships duel at sea across islands. The sea can't be cratered. Sink the enemy ships.",chn_flag:"Capture the Flag",chd_flag:"Destroy the enemy flag at the edge of the map before they destroy yours. You can also win by destroying all enemy tanks.",chn_core:"Shared Target",chd_core:"A shared target floats mid-map. The team that deals more damage to it wins when it is destroyed or time runs out. Destroying all enemy tanks wins instantly.",chn_pinball:"Pinball",chd_pinball:"Floating bounce cubes ricochet shots. Each bounce adds 50% damage, up to four times. Destroy your opponents.",wn_flame:"Flamethrower",wd_flame:"Short fan-shaped flame. Digs into terrain and burns what is near.",wn_bounce:"Bounce Shield",wd_bounce:"Reflects a hit back. Lasts two hits.",st_flame:"Fan · length {0} · damage {1}",st_bounce:"Two hits · reflects back",fx_bounce:"Bounce!",fx_bounce_on:"Bounce shield on",fx_bounce_down:"Bounce shield gone",fx_mine:"Mine!",fx_crumble:"Ground collapses!",wx4:"Night (limited sight)",chn_crumble:"Crumbling Ground",chd_crumble:"After every turn the ground collapses somewhere. Stay on top and destroy your opponents.",chn_gale:"Gale Force",chd_gale:"Strong wind that changes every turn. Read the wind carefully and destroy your opponents.",chn_ammo:"One Shot",chd_ammo:"Each tank has only 6 shots for the whole level. Every one must count.",chn_dark:"Dark Night",chd_dark:"Enemies are visible only when close, right after firing or after being hit. Destroy them in the dark.",pause_title:"Paused",b_continue:"RESUME",b_newgame:"NEW GAME",
+ch_btn:"📅 DAILY CHALLENGE",ch_title:"Daily challenge",ch_start:"START",ch_back:"BACK",ch_you:"You",ch_limit:"Time limit: {0} rounds",ch_best:"Today's best",ch_streak:"Win streak (days)",ch_wins:"Challenges won",ch_round:"Round {0}/{1}",ch_win:"VICTORY!",ch_lose:"DEFEAT",ch_time:"TIME'S UP",ch_score:"Score",ch_dmg:"Damage dealt",ch_rounds:"Rounds",ch_new_best:"new best",ch_share:"SHARE RESULT",ch_copied:"COPIED",ch_retry:"TRY AGAIN",ch_menu:"MENU",ch_share_text:"Artillery War – daily challenge {0}\n{1}: {2} · {3} points · {4} rounds\n{5}",chn_horde:"Army of the Small",chd_horde:"Four small tanks against one giant. Your power isn't limited by durability, but one hit is fatal to a small tank. Destroy the giant before time runs out.",chn_moon:"Moon Gravity",chd_moon:"Gravity is less than half of normal: shots fly high and far, so adjust power carefully. Destroy your opponents.",chn_bit8:"8-bit War",chd_bit8:"This level is played in retro pixels with a limited palette. Normal rules: destroy all opponents.",chn_kollaa:"Hold the Line",chd_kollaa:"In the spirit of the Winter War, your one strong tank defends a snowy front against five small enemies. Destroy them all before time runs out.",chn_naval:"Naval Battle",chd_naval:"Ships duel at sea across islands. The sea can't be cratered. Sink the enemy ships.",chn_flag:"Capture the Flag",chd_flag:"Destroy the enemy flag at the edge of the map before they destroy yours. You can also win by destroying all enemy tanks.",chn_core:"Shared Target",chd_core:"A shared target floats mid-map. The team that deals more damage to it wins when it is destroyed or time runs out. Destroying all enemy tanks wins instantly.",chn_pinball:"Pinball",chd_pinball:"Floating bounce cubes ricochet shots. Each bounce adds 50% damage, up to four times. Destroy your opponents.",wn_flame:"Flamethrower",wd_flame:"Short fan-shaped flame. Digs into terrain and burns what is near.",wn_bounce:"Bounce Shield",wd_bounce:"Reflects a hit back. Lasts two hits.",st_flame:"Fan · length {0} · damage {1}",st_bounce:"Two hits · reflects back",fx_bounce:"Bounce!",fx_bounce_on:"Bounce shield on",fx_bounce_down:"Bounce shield gone",fx_mine:"Mine!",fx_crumble:"Ground collapses!",wx4:"Night (limited sight)",chn_crumble:"Crumbling Ground",chd_crumble:"After every turn the ground collapses somewhere. Stay on top and destroy your opponents.",chn_gale:"Gale Force",chd_gale:"Strong wind that changes every turn. Read the wind carefully and destroy your opponents.",chn_ammo:"One Shot",chd_ammo:"Each tank has only 6 shots for the whole level. Every one must count.",chn_dark:"Dark Night",chd_dark:"Enemies are visible only when close, right after firing or after being hit. Destroy them in the dark.",ch_pig:"Piggy",ch_invaders:"Invaders",chn_pong:"Paddle Duel",chd_pong:"Retro pixels. Two moving paddles bounce shots back and the walls bounce too. Hit your opponent over or via the paddles.",chn_birds:"Bird Launch",chd_birds:"You only have 5 shots. The enemy tanks are passive but hidden in towers. Topple the towers and destroy them all before the shots run out.",chn_invade:"Space Raid",chd_invade:"A formation of invaders marches sideways, steps down and drops bombs. Stop them before the red line. The laser flies straight and cluster bombs hit several.",ch_setup:"Setup: {0} vs {1} (you control all your own tanks)",ch_setup_inv:"Setup: alone against the invaders",pause_title:"Paused",b_continue:"RESUME",b_newgame:"NEW GAME",
  re_win:"Round {0}/{1}: {2} won",re_tie:"Round {0}/{1}: draw",
  re_info:"Everyone gets a {0} bonus, trailing players get more (up to {1}) and the winner gets {2}. You earn {3} for each enemy destroyed, plus money for damage.",
  b_podium:"TO THE PODIUM",b_shop_next:"SHOP AND NEXT ROUND",
@@ -884,7 +886,7 @@ function stepWorld(dt){
     moveProj(p,dt);
     if(wallMode===1){if(p.x<0){p.x=-p.x;p.vx=-p.vx;}else if(p.x>W){p.x=2*W-p.x;p.vx=-p.vx;}}
     else if(wallMode===2){if(p.x<0){p.x+=W;p.trail.length=0;}else if(p.x>=W){p.x-=W;p.trail.length=0;}}
-    if(bumpers.length)bumpBounce(p,ox,oy);
+    if(bumpers.length){bumpMove();bumpBounce(p,ox,oy);}
     if((p.n=(p.n||0)+1)%4===0){p.trail.push(p.x,p.y);if(p.trail.length>56)p.trail.splice(0,2);}
     if(p.n%3===0&&p.w.id!=='tracer')addPart({x:p.x,y:p.y,vx:rnd(-8,8),vy:rnd(-8,8),life:.5,max:.5,s:2.2,col:'#bbb',t:'m',drag:2});
     if((wallMode===0&&(p.x<-40||p.x>W+40))||p.y>H+60||p.t>14){
@@ -1010,6 +1012,7 @@ function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h
 /* Kahdeksan erimuotoista tankkia: muoto auttaa erottamaan pelaajat myös värisokeana. Kaikissa piippu lähtee pisteestä (0,-9). */
 function tankBody(st,col){
   if(chal&&chal.def.ship){shipBody(col);return;}
+  if(pix){pixBody(col);return;}
   const g=ctx.createLinearGradient(0,-12,0,-5);g.addColorStop(0,shade(col,.3));g.addColorStop(1,shade(col,-.35));
   const g2=ctx.createRadialGradient(-1.5,-13,.5,0,-10.5,6);g2.addColorStop(0,shade(col,.55));g2.addColorStop(1,shade(col,-.3));
   const line='rgba(0,0,0,.4)';
@@ -1077,7 +1080,11 @@ function drawTank0(t){
   const dead=!t.alive;
   const col=dead?'#4a4d55':t.col;
   const a=t.ang*Math.PI/180,px=t.x,py=gy-9;
-  if(!dead){
+  if(!dead&&pix){
+    ctx.lineCap='butt';
+    ctx.strokeStyle='#1a1c2c';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*18,py-Math.sin(a)*18);ctx.stroke();
+    ctx.strokeStyle='#f4f4f4';ctx.lineWidth=4.2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*17,py-Math.sin(a)*17);ctx.stroke();
+  }else if(!dead){
     ctx.lineCap='round';
     ctx.strokeStyle='#15171c';ctx.lineWidth=4.6;
     ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a)*17,py-Math.sin(a)*17);ctx.stroke();
@@ -1118,6 +1125,7 @@ function drawTank0(t){
   }
 }
 function drawProj(p){
+  if(pix){ctx.fillStyle='#f4f4f4';ctx.fillRect(p.x-3,p.y-3,6,6);ctx.fillStyle='#ef7d57';ctx.fillRect(p.x-1.5,p.y-1.5,3,3);return;}
   const w=p.w,big=(w.r||0)>=50?4.4:3.2;
   if(w.mv==='laser'){
     const l=Math.hypot(p.vx,p.vy)||1,ex=p.x-p.vx/l*90,ey=p.y-p.vy/l*90;
@@ -1546,6 +1554,7 @@ function aiChooseWeapon(t,target){
 }
 function aiChooseTarget(t){
   const tg=aiTarget(t);if(tg)return tg;
+  if(chal&&chal.def.inv){const c=targets.filter(g=>g.alive);return c.length?c[0]:null;}
   const en=tanks.filter(o=>o!==t&&o.alive&&!sameTeam(t,o));
   if(!en.length)return null;
   const L=t.lvl;
@@ -2233,8 +2242,15 @@ const CH_DEFS=[
  {id:'crumble',limit:16,crumble:1,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
  {id:'gale',limit:16,wk:2.2,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
  {id:'ammo',limit:12,ammo:6,hum:{n:2,hp:100,inv:{missile:4,baby_nuke:3,leap:2}},ai:{n:2,lvl:3,hp:100}},
- {id:'dark',limit:16,wx:4,theme:2,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}}
+ {id:'dark',limit:16,wx:4,theme:2,hum:{n:2,hp:100},ai:{n:2,lvl:3,hp:100}},
+ {id:'pong',limit:14,wall:1,flat:1,pix:1,theme:'pong',paddles:1,hum:{n:1,hp:100},ai:{n:1,lvl:3,hp:100}},
+ {id:'birds',limit:10,ammo:5,flat:1,fort:1,hum:{n:1,hp:100,free:1,inv:{missile:5,mirv:3,leap:3,baby_nuke:2,cluster:2}},ai:{n:3,lvl:1,hp:55,sz:.85,passive:1,free:1}},
+ {id:'invade',limit:15,flat:1,pix:1,inv:1,theme:'pong',hum:{n:1,hp:100,free:1,inv:{laser:60,missile:12,cluster:6,mirv:4,baby_nuke:3}},ai:{n:0}}
 ];
+const TH_PONG={sky:['#000000','#000000','#06060c'],sun:[3,3,'#000000'],soil:['#f2f2f2','#cfcfcf','#8f8f8f'],grass:'#ffffff',mtn:['#0b0b12','#0b0b12'],stars:0};
+const TH_8BIT={sky:['#29366f','#3b5dc9','#73eff7'],sun:[.75,.2,'#ffcd75'],soil:['#ef7d57','#b13e53','#5d275d'],grass:'#a7f070',mtn:['#257179','#38b764'],stars:0};
+const INV_A=['..#...#..','...#.#...','..#####..','.##.#.##.','#########','#.#####.#'];
+const INV_B=['..#...#..','#..#.#..#','#.#####.#','###.#.###','#########','..#...#..'];
 function hashStr(s){let h=2166136261>>>0;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
 function chDate(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function chYesterday(){const d=new Date();d.setDate(d.getDate()-1);return chDate(d);}
@@ -2258,9 +2274,10 @@ function chalStart(idx,ds){
   tanks=[];
   const mk=(team,g,k,total)=>{
     const t=makeTank(tanks.length,team?g.lvl:test,'');
-    t.team=team;t.mhp=g.hp;t.sz=g.sz||1;t.capFree=!!g.free;t.ccfg={hp:g.hp,shield:g.shield||0};
+    t.team=team;t.mhp=g.hp;t.sz=(g.sz||1)*(def.pix?1.4:1);t.capFree=!!g.free;t.ccfg={hp:g.hp,shield:g.shield||0};
     t.inv=Object.assign({baby:1,parachute:0},g.inv||{});
-    if(team){
+    if(team&&g.passive){t.passive=true;t.name=T('ch_pig')+' '+(k+1);t.leader=LEADERS[0];}
+    else if(team){
       const L=LEADERS[(hashStr(ds+'L')+k*13+idx*5)%LEADERS.length];
       t.leader=L;t.pers=persOf(L);t.name=rankName(g.lvl)+' '+((LEADER_TR[LANG]||{})[L]||L);
     }else t.name=T('ch_you')+(total>1?' '+(k+1):'');
@@ -2271,8 +2288,9 @@ function chalStart(idx,ds){
   for(let k=0;k<def.ai.n;k++)mk(1,def.ai,k,def.ai.n);
   tanks.sort((a,b)=>a.key-b.key);
   tanks.forEach((t,i)=>{t.i=i;t.col=COLORS[i];});
-  chal.n0=tanks.length;
-  teamMode=2;matchSeed=seed;round=1;maxRounds=1;wallMode=0;
+  chal.n0=tanks.filter(t=>!t.passive).length;
+  if(def.inv){const o=makeTank(9,1,T('ch_invaders'));o.team=1;chal.invOwner=o;}
+  teamMode=2;matchSeed=seed;round=1;maxRounds=1;wallMode=def.wall|0;
   $('app').classList.remove('fin');
   startRound();
 }
@@ -2280,7 +2298,9 @@ function chalStart(idx,ds){
 function chalWorld(){
   const d=chal.def;
   G=d.G||240;pix=!!d.pix;waterY=0;bumpers=[];targets=[];
-  if(d.theme!=null)th=d.theme==='moon'?TH_MOON:d.theme==='sea'?TH_SEA:THEMES[d.theme];
+  if(d.theme!=null)th=d.theme==='moon'?TH_MOON:d.theme==='sea'?TH_SEA:d.theme==='pong'?TH_PONG:THEMES[d.theme];
+  if(d.pix&&d.theme==null)th=TH_8BIT;
+  if(d.flat)ground.fill(Math.round(H*.8));
   if(d.ship){
     waterY=Math.round(H*.8);ground.fill(waterY);
     for(let k=0;k<2;k++){
@@ -2288,6 +2308,7 @@ function chalWorld(){
       for(let x=Math.floor(c-hw);x<=c+hw;x++){const u=(x-c)/hw,h=hh*Math.pow(Math.max(0,1-u*u),.8);ground[x]=Math.min(ground[x],waterY-h);}
     }
   }
+  if(d.paddles)for(let k=0;k<2;k++)bumpers.push({x:W*(k?.62:.38),y:H*.42,y0:H*.42,hw:5,hh:40,hs:40,amp:70,sp:1.6,ph:k*Math.PI,paddle:1,fl:-9});
   if(d.bump){
     const pts=[];let tries=0;
     while(pts.length<d.bump&&tries++<200){
@@ -2314,13 +2335,26 @@ function chalPlace(){
     const side=m0<W/2?0:1,fx=[side?W-16:16,side?16:W-16];
     for(let k=0;k<2;k++){const y=Math.round(surf(fx[k]));flatAt(fx[k],y,9);targets.push(mkTarget('flag',k,fx[k],y,80,13));}
   }
+  if(d.fort){
+    const yB=Math.round(H*.8),H4=[70,105,85,115],x0=W-30-196;
+    for(let x=0;x<W;x++)ground[x]=yB;
+    const humans=tanks.filter(t=>t.team===0),pigs=tanks.filter(t=>t.team===1);
+    humans.forEach(t=>{t.x=90;});
+    for(let k=0;k<4;k++)for(let x=x0+k*58;x<x0+k*58+22;x++)ground[x]=yB-H4[k];
+    pigs.forEach((t,k)=>{t.x=x0+22+k*58+18;});
+  }
+  if(d.inv){
+    const h=tanks[0];h.x=W/2;flatAt(h.x,Math.round(H*.8),16);
+    chal.fx=120;chal.fy=110;chal.dir=1;chal.frame=0;chal.lineY=Math.round(H*.8)-50;
+    for(let r=0;r<3;r++)for(let c=0;c<5;c++){const g=mkTarget('inv',1,0,0,20,9);g.ox=c*44;g.oy=r*24;g.row=r;g.x=chal.fx+g.ox;g.y0=chal.fy+g.oy;targets.push(g);}
+  }
   if(d.id==='core'){
     const y=clamp(surf(W/2)-60,125,H*.55);
     targets.push(mkTarget('core',-1,W/2,y,500,18));
   }
 }
 function tgDamage(tg,amt,owner){
-  if(!tg.alive||amt<=0)return;
+  if(!tg.alive||amt<=0||(tg.kind==='inv'&&owner&&owner===chal.invOwner))return;
   const dealt=Math.min(tg.hp,amt);tg.hp-=amt;
   if(owner&&!(tg.kind==='flag'&&owner.team===tg.team)){
     owner.dmgDone+=dealt;
@@ -2337,7 +2371,7 @@ function chalExplode(x,y,r,dmg,owner){
   }
 }
 function chalHit(p){
-  for(const tg of targets)if(tg.alive&&Math.hypot(p.x-tg.x,p.y-tg.y)<tg.r)return true;
+  for(const tg of targets)if(tg.alive&&!(tg.kind==='inv'&&p.owner===chal.invOwner)&&Math.hypot(p.x-tg.x,p.y-tg.y)<tg.r)return true;
   return false;
 }
 function aiTarget(t){
@@ -2346,14 +2380,26 @@ function aiTarget(t){
   return c.length?c[Math.floor(Math.random()*c.length)]:null;
 }
 /* kimmokekuutiot: käyttää sekä oikea ammus että tekoälyn simulaatio */
+function bumpMove(){for(const b of bumpers)if(b.amp)b.y=b.y0+Math.sin(time*b.sp+b.ph)*b.amp;}
+function invStep(){
+  const iv=targets.filter(g=>g.kind==='inv'),al=iv.filter(g=>g.alive);if(!al.length)return;
+  chal.frame^=1;chal.fx+=chal.dir*28;
+  const mn=Math.min(...al.map(g=>g.ox)),mx=Math.max(...al.map(g=>g.ox));
+  if(chal.fx+mx>W-30){chal.fx-=28;chal.dir=-1;}else if(chal.fx+mn<30){chal.fx+=28;chal.dir=1;}
+  chal.fy+=10;for(const g of iv){g.x=chal.fx+g.ox;g.y0=chal.fy+g.oy;}
+  const cols={};for(const g of al)if(!cols[g.ox]||g.oy>cols[g.ox].oy)cols[g.ox]=g;
+  const bots=Object.values(cols),n=Math.random()<.7?(bots.length>3?2:1):0;
+  for(let k=0;k<n;k++){const g=bots[Math.floor(Math.random()*bots.length)];projs.push({x:g.x,y:g.y0+8,vx:0,vy:40,w:WID.baby,owner:chal.invOwner,t:0,hops:0,trail:[],grp:++grpN,mult:.6});}
+}
 function bumpBounce(p,ox,oy){
   for(const b of bumpers){
-    const h=b.hs+1.5;
-    if(Math.abs(p.x-b.x)<h&&Math.abs(p.y-b.y)<h){
-      const outX=Math.abs(ox-b.x)>=h,outY=Math.abs(oy-b.y)>=h;
+    const h=(b.hw||b.hs)+1.5,hy=(b.hh||b.hs)+1.5;
+    if(Math.abs(p.x-b.x)<h&&Math.abs(p.y-b.y)<hy){
+      const outX=Math.abs(ox-b.x)>=h,outY=Math.abs(oy-b.y)>=hy;
       if(outX||!outY){p.vx=-p.vx;p.x=b.x+Math.sign(ox-b.x||p.vx)*h;}
-      if(outY||!outX){p.vy=-p.vy;p.y=b.y+Math.sign(oy-b.y||p.vy)*h;}
+      if(outY||!outX){p.vy=-p.vy;p.y=b.y+Math.sign(oy-b.y||p.vy)*hy;}
       if(p.sim)return true;
+      if(b.paddle){p.vx*=1.06;p.vy=p.vy*1.06+(p.y-b.y)*2;b.fl=time;return true;}
       p.mult=Math.min(4,(p.mult||1)+.5);b.fl=time;
       floatText(b.x,b.y-b.hs-8,'×'+p.mult.toFixed(1).replace(/\.0$/,''),'#ff9ff3');
       addPart({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-30,30),life:.3,max:.3,s:3,col:'#ff9ff3',t:'f'});
@@ -2366,24 +2412,26 @@ function bumpBounce(p,ox,oy){
 function chalTurn(){
   if(chal.done)return true;
   chal.turns++;
-  const a0=tanks.some(t=>t.team===0&&t.alive),a1=tanks.some(t=>t.team===1&&t.alive);
+  const a0=tanks.some(t=>t.team===0&&t.alive),a1=d0().inv?targets.some(g=>g.kind==='inv'&&g.alive):tanks.some(t=>t.team===1&&t.alive);
   let res=null;
   const d=chal.def;
   if(!a1&&!a0)res='lose';
   else if(!a1)res='win';
   else if(!a0)res='lose';
+  if(!res&&d.inv&&targets.some(g=>g.kind==='inv'&&g.alive&&g.y0+8>=chal.lineY))res='lose';
   const fl=targets.filter(g=>g.kind==='flag');
   if(!res&&fl.length){
     if(!fl[1].alive&&fl[0].alive)res='win';
     else if(!fl[0].alive)res='lose';
   }
   const core=targets.find(g=>g.kind==='core');
-  const timeUp=chal.turns>=d.limit*chal.n0||(d.ammo&&tanks.every(t=>!t.alive||t.left<=0));
+  const timeUp=chal.turns>=d.limit*chal.n0||(d.ammo&&tanks.every(t=>!t.alive||t.passive||t.left<=0));
   if(!res&&core&&(!core.alive||timeUp)){res=chal.cd[0]>chal.cd[1]?'win':'lose';}
   if(!res&&timeUp)res='time';
   if(!res)return false;
   chalFinish(res);return true;
 }
+function d0(){return chal.def;}
 function chalScore(win){
   const hum=tanks.filter(t=>t.team===0);
   const dmg=Math.round(hum.reduce((a,t)=>a+t.dmgDone,0));
@@ -2413,6 +2461,7 @@ function chalIntro(){
   const ds=chDate(),idx=chIndex(ds),def=CH_DEFS[idx],s=chLoad(),day=(s.days||{})[ds];
   showOv('<div class="card">'+langPicker()+'<h2>'+T('ch_title')+'</h2><p style="margin:0 0 6px;opacity:.75">'+ds+'</p>'+
     '<h2 style="color:var(--accent);margin:4px 0">'+chalName(def)+'</h2><p>'+T('chd_'+def.id)+'</p>'+
+    '<p><b>'+(def.inv?T('ch_setup_inv'):T('ch_setup',def.hum.n,def.ai.n))+'</b></p>'+
     '<p><small>'+T('ch_limit',def.limit)+'</small></p>'+
     '<div class="slot"><span style="flex:1">'+T('ch_best')+'</span><b>'+(day?day.best+(day.win?' ✓':''):'–')+'</b></div>'+
     '<div class="slot"><span style="flex:1">'+T('ch_streak')+'</span><b>'+chStreak(s,ds)+'</b></div>'+
@@ -2447,6 +2496,7 @@ function chalResultCard(){
 function drawChal(){
   const d=chal.def;
   for(const b of bumpers){
+    if(b.paddle){ctx.fillStyle=time-b.fl<.2?'#ffe066':'#fff';rr(b.x-b.hw,b.y-b.hh,b.hw*2,b.hh*2,3);ctx.fill();continue;}
     const h=b.hs,f=time-b.fl<.25,g=ctx.createLinearGradient(b.x-h,b.y-h,b.x+h,b.y+h);
     g.addColorStop(0,f?'#fff':'#ff9ff3');g.addColorStop(1,f?'#ffd1f6':'#a61e8f');
     ctx.fillStyle=g;ctx.strokeStyle='#2b0a3d';ctx.lineWidth=2;rr(b.x-h,b.y-h,h*2,h*2,4);ctx.fill();ctx.stroke();
@@ -2455,6 +2505,11 @@ function drawChal(){
   }
   for(const tg of targets){
     const x=tg.x,y=tg.y;
+    if(tg.kind==='inv'){
+      if(tg.alive){const bm=chal.frame?INV_B:INV_A,px=2.4;ctx.fillStyle=['#9bf6a0','#7bdff2','#f7a8f0'][tg.row];
+        bm.forEach((row,j)=>{for(let i=0;i<9;i++)if(row[i]==='#')ctx.fillRect(x-4.5*px+i*px,y-3*px+j*px,px,px);});}
+      continue;
+    }
     if(tg.kind==='flag'){
       const col=TEAM_COL[tg.team],by=surf(x);
       ctx.strokeStyle='#2a2d33';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x,by);ctx.lineTo(x,by-(tg.alive?36:10));ctx.stroke();
@@ -2481,6 +2536,7 @@ function drawChal(){
       }
     }
   }
+  if(chal.def.inv){ctx.strokeStyle='rgba(255,80,80,.7)';ctx.setLineDash([6,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,chal.lineY);ctx.lineTo(W,chal.lineY);ctx.stroke();ctx.setLineDash([]);}
   if(waterY){
     const g=ctx.createLinearGradient(0,waterY,0,H);g.addColorStop(0,'rgba(40,140,215,.86)');g.addColorStop(1,'rgba(8,40,92,.97)');
     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,waterY+1);
@@ -2497,15 +2553,44 @@ function shipBody(col){
   ctx.fillStyle=col;ctx.fillRect(-10,-10.5,20,3.5);ctx.strokeRect(-10,-10.5,20,3.5);
   ctx.fillStyle=shade(col,.2);ctx.fillRect(-4,-14.5,8,4);ctx.strokeRect(-4,-14.5,8,4);
 }
+const PAL_H=['#1a1c2c','#5d275d','#b13e53','#ef7d57','#ffcd75','#a7f070','#38b764','#257179','#29366f','#3b5dc9','#41a6f6','#73eff7','#f4f4f4','#94b0c2','#566c86','#333c57'];
+const PAL=PAL_H.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+let palLut=null;
+function palIdx(r,g,b){
+  if(!palLut)palLut=new Int8Array(262144).fill(-1);
+  const k=((r>>2)<<12)|((g>>2)<<6)|(b>>2);
+  let v=palLut[k];
+  if(v<0){let best=1e9;for(let i=0;i<PAL.length;i++){const p=PAL[i],d=(p[0]-r)**2+(p[1]-g)**2+(p[2]-b)**2;if(d<best){best=d;v=i;}}palLut[k]=v;}
+  return v;
+}
 function pixelate(){
-  const pw=200,ph=Math.round(pw*H/W);
+  const pw=160,ph=Math.round(pw*H/W);
   if(!pxCv)pxCv=document.createElement('canvas');
   if(pxCv.width!==pw||pxCv.height!==ph){pxCv.width=pw;pxCv.height=ph;}
-  const c=pxCv.getContext('2d');c.imageSmoothingEnabled=true;c.clearRect(0,0,pw,ph);c.drawImage(cv,0,0,pw,ph);
+  const c=pxCv.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;c.clearRect(0,0,pw,ph);c.drawImage(cv,0,0,pw,ph);
   const im=c.getImageData(0,0,pw,ph),a=im.data;
-  for(let i=0;i<a.length;i+=4){a[i]=Math.round(a[i]/64)*64;a[i+1]=Math.round(a[i+1]/64)*64;a[i+2]=Math.round(a[i+2]/64)*64;a[i+3]=255;}
+  for(let i=0;i<a.length;i+=4){const p=PAL[palIdx(a[i],a[i+1],a[i+2])];a[i]=p[0];a[i+1]=p[1];a[i+2]=p[2];a[i+3]=255;}
   c.putImageData(im,0,0);
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(pxCv,0,0,pw,ph,0,0,cv.width,cv.height);ctx.restore();
+}
+/* 8-bit: laatikkomainen tankki, paksu piippu */
+function pixBody(col){
+  ctx.fillStyle='#333c57';ctx.fillRect(-12,-5,24,5);
+  ctx.fillStyle=col;ctx.fillRect(-10,-10,20,5);
+  ctx.fillStyle=shade(col,.25);ctx.fillRect(-5,-14,10,4.5);
+}
+function pixSound(kind,size){
+  if(muted||!AC)return;
+  try{
+    const t=AC.currentTime,steps=kind==='boom'?[220,165,110,82,55]:[660,520,390],st=kind==='boom'?.06:.045;
+    steps.forEach((f,i)=>{
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type='square';
+      o.frequency.setValueAtTime(f,t+i*st);
+      g.gain.setValueAtTime(kind==='boom'?clamp(.12+size/400,.1,.3):.1,t+i*st);g.gain.setValueAtTime(.0001,t+(i+1)*st);
+      o.connect(g);g.connect(AC.destination);o.start(t+i*st);o.stop(t+(i+1)*st+.01);
+    });
+  }catch(e){}
 }
 function drawChalHud(){
   const n=tanks.length,perRow=(n*196-8<=W-8)?n:Math.ceil(n/2),rows=Math.ceil(n/perRow),wy=4+rows*44+10;
@@ -2850,7 +2935,7 @@ function beginTurn(){
 }
 function endTurn(){
   if(chal){
-    if(chal.def.crumble&&!chal.cr&&!chal.done){chal.cr=1;crumble();phase='fly';settle=0;return;}
+    if((chal.def.crumble||chal.def.inv)&&!chal.cr&&!chal.done){chal.cr=1;if(chal.def.inv)invStep();else crumble();phase='fly';settle=0;return;}
     chal.cr=0;if(!chalTurn())nextTurn();return;
   }
   const alive=tanks.filter(t=>t.alive);
@@ -2862,7 +2947,7 @@ function endTurn(){
   nextTurn();
 }
 function nextTurn(){
-  do{cur=(cur+1)%tanks.length;}while(!tanks[cur].alive||(chal&&chal.def.ammo&&tanks[cur].left<=0));
+  do{cur=(cur+1)%tanks.length;}while(!tanks[cur].alive||(chal&&(tanks[cur].passive||(chal.def.ammo&&tanks[cur].left<=0))));
   turnNo++;seedSim(mixSeed(matchSeed,round,turnNo));
   wind=Math.round(clamp(wind+srnd(-12,12)*wxWindK(),-wxWindMax(),wxWindMax()));
   beginTurn();
