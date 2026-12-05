@@ -2471,10 +2471,6 @@ function chalIntro(){
   $('chgo').onclick=()=>{audio();chalStart(idx,ds);};
   $('chback').onclick=showSetup;
 }
-function chalShareText(){
-  const c=chal,r=c.res,win=r.res==='win';
-  return T('ch_share_text',c.ds,chalName(c.def),(win?'🏆 ':'💥 ')+T(win?'ch_win':'ch_lose'),r.sc.score,r.sc.rounds,CH_URL);
-}
 function chalResultCard(){
   const r=chal.res,win=r.res==='win',sc=r.sc;
   showOv('<div class="card"><h2>'+(win?T('ch_win'):r.res==='time'?T('ch_time'):T('ch_lose'))+'</h2><p style="margin:0 0 6px;opacity:.75">'+chalName(chal.def)+'</p>'+
@@ -2482,13 +2478,7 @@ function chalResultCard(){
     '<div class="slot"><span style="flex:1">'+T('ch_dmg')+'</span><b>'+sc.dmg+'</b></div>'+
     '<div class="slot"><span style="flex:1">'+T('ch_rounds')+'</span><b>'+sc.rounds+'/'+chal.def.limit+'</b></div>'+
     '<div class="slot"><span style="flex:1">'+T('ch_streak')+'</span><b>'+r.streak+'</b></div>'+
-    '<textarea id="chtx" readonly rows="4" style="display:none;width:100%;margin-top:8px"></textarea>'+
-    '<button class="go" id="chsh">'+T('ch_share')+'</button><button class="go alt" id="chre">'+T('ch_retry')+'</button><button class="go alt" id="chmn">'+T('ch_menu')+'</button></div>');
-  $('chsh').onclick=()=>{
-    const txt=chalShareText(),ta=$('chtx');
-    ta.value=txt;ta.style.display='block';ta.select();
-    try{navigator.clipboard.writeText(txt).then(()=>{$('chsh').textContent=T('ch_copied');},()=>{});}catch(e){}
-  };
+    '<button class="go" id="chre">'+T('ch_retry')+'</button><button class="go alt" id="chmn">'+T('ch_menu')+'</button></div>');
   $('chre').onclick=()=>{audio();chalStart(chal.idx,chal.ds);};
   $('chmn').onclick=showSetup;
 }
